@@ -48,6 +48,16 @@ CRITICAL = "KRİTİK"
 WARNING = "UYARI"
 INFO = "BİLGİ"
 
+# Order used to sort the sentences of a compound log: most severe first.
+SEVERITY_RANK: dict[str, int] = {CRITICAL: 0, WARNING: 1, INFO: 2}
+
+# Input that describes no known event (unknown sensors, or text that is not a log
+# line) gets this fixed target, so the model says it does not know the input
+# instead of inventing an explanation.
+UNKNOWN_CODE = "UNKNOWN"
+UNKNOWN_SEVERITY = "TANIMSIZ"
+UNKNOWN_TARGET = "TANIMSIZ KAYIT: Bu log satırı tanınmadı."
+
 
 @dataclass(frozen=True)
 class Field:
@@ -181,7 +191,7 @@ EVENTS: tuple[Event, ...] = (
         ),
     ),
     Event(
-        code="EKF_VAR",
+        code="EKF_FAIL",
         severity=CRITICAL,
         fields=(Field("EKF_VAR", "", 0.81, 1.5, 2),),  # above FS_EKF_THRESH 0.8 -> Land [AP-EKF]
         templates=(
