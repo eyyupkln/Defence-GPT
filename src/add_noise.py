@@ -24,7 +24,7 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
-from src.data_io import read_jsonl, write_jsonl
+from src.data_io import read_jsonl, visible, write_jsonl
 from src.events import EVENTS, UNKNOWN_CODE, UNKNOWN_TARGET
 from src.generate_data import draw_value
 
@@ -72,8 +72,11 @@ UNIT_VARIANTS = {
     "m": ["M", "meter", "mt"],
     "%": ["pct", "PCT", "percent"],
 }
-# A number followed by one of the units above (optionally after a space).
-NUMBER_UNIT = re.compile(r"(-?\d+(?:\.\d+)?)( ?)(" + "|".join(re.escape(unit) for unit in UNIT_VARIANTS) + r")(?![\w/])")
+# A number followed by one of the units above (optionally after a space). The number
+# must not start inside a word, so the hex address 0x05B01A is not read as "01" + "A".
+NUMBER_UNIT = re.compile(
+    r"(?<![\w.])(-?\d+(?:\.\d+)?)( ?)(" + "|".join(re.escape(unit) for unit in UNIT_VARIANTS) + r")(?![\w/])"
+)
 NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
 TIME = re.compile(r"(\d\d):(\d\d):(\d\d)")
 JUNK = "#?~*@!^&�0123456789"  # � is "�", the replacement character of failed decoding
@@ -259,11 +262,6 @@ def expected_action(flags: list[str]) -> str:
     """What a perfect cleaning step does with a record: "drop", "fix" or "keep"."""
     actions = {ACTION[flag] for flag in flags}
     return "drop" if "drop" in actions else "fix" if "fix" in actions else "keep"
-
-
-def visible(text: str) -> str:
-    """Show invisible differences: tabs as \\t and combining marks as <U+XXXX>."""
-    return "".join("\\t" if c == "\t" else f"<U+{ord(c):04X}>" if unicodedata.combining(c) else c for c in text)
 
 
 def summarize(clean: list[dict], collected: list[dict], truth: list[dict]) -> None:

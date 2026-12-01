@@ -1,6 +1,7 @@
 """Read and write datasets as JSON Lines (one JSON object per line, UTF-8)."""
 
 import json
+import unicodedata
 from pathlib import Path
 
 
@@ -22,3 +23,8 @@ def read_jsonl(path: Path) -> list[dict]:
     """Read all records from a JSON Lines file."""
     with Path(path).open(encoding="utf-8") as file:
         return [json.loads(line) for line in file if line.strip()]
+
+
+def visible(text: str) -> str:
+    """Show invisible differences when printing examples: tabs as \\t, combining marks as <U+XXXX>."""
+    return "".join("\\t" if c == "\t" else f"<U+{ord(c):04X}>" if unicodedata.combining(c) else c for c in text)
