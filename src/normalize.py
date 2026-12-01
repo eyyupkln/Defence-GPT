@@ -1,20 +1,5 @@
-"""Normalisation shared by the cleaning step and the app.
-
-The model is trained on normalised logs, so the app normalises its input with
-these same functions before giving it to the model.
-
-Text (logs and targets):
-    fix_encoding         repair mojibake, compose letters (Unicode NFC)
-    collapse_whitespace  one space between words, none at the ends
-    normalize_text       both of the above
-Logs:
-    looks_like_log       does the text have the structure of a log line?
-    parse_log            read a log line written in one of the three syntaxes
-    write_log            write a parsed line in canonical form
-    normalize_log        normalize_text, then rewrite a readable line in canonical form
-Comparing Turkish text:
-    fold                 a key that ignores letter case and Turkish letters
-"""
+"""Text and log normalisation, used by the cleaning step and by the app
+(the app must normalise its input the same way as the training data)."""
 
 import json
 import re
@@ -24,19 +9,12 @@ from dataclasses import dataclass
 from src.events import EVENTS_BY_CODE, NORMAL_BY_NAME
 from src.generate_data import KNOWN_NAMES, format_log
 
-# ---------------- Text ----------------
-# When the UTF-8 bytes of Turkish letters, "°", "²" or combining marks are read as
-# Windows-1252, the first character becomes one of these: "İ" -> "Ä°", "ş" -> "ÅŸ",
-# "ü" -> "Ã¼", "°" -> "Â°", combining cedilla -> "Ì§".
+# UTF-8 read as Windows-1252 starts with one of these: "İ" -> "Ä°", "ş" -> "ÅŸ", "°" -> "Â°"
 MOJIBAKE_MARKERS = re.compile("[ÂÃÄÅÌ]")
 
 
 def repair_mojibake(text: str) -> str:
-    """Undo UTF-8 text that was read as Windows-1252: "KRÄ°TÄ°K" -> "KRİTİK".
-
-    The repair is kept only if the whole text converts back without an error, so
-    text without mojibake is returned unchanged.
-    """
+    """ "KRÄ°TÄ°K" -> "KRİTİK". Text that does not convert back is returned unchanged."""
     if not MOJIBAKE_MARKERS.search(text):
         return text
     try:
@@ -46,30 +24,26 @@ def repair_mojibake(text: str) -> str:
 
 
 def fix_encoding(text: str) -> str:
-    """Repair mojibake and compose decomposed letters (NFC): "s" + U+0327 -> "ş"."""
+    # NFC joins decomposed letters: "s" + U+0327 -> "ş"
     return unicodedata.normalize("NFC", repair_mojibake(text))
 
 
 def collapse_whitespace(text: str) -> str:
-    """Replace every run of spaces and tabs with one space and strip both ends."""
     return " ".join(text.split())
 
 
 def normalize_text(text: str) -> str:
-    """fix_encoding + collapse_whitespace."""
     return collapse_whitespace(fix_encoding(text))
 
 
-# Turkish letters written as their closest ASCII letter.
 TURKISH_TO_ASCII = str.maketrans("çğıöşü", "cgiosu")
 
 
 def fold(text: str) -> str:
-    """A form of the text for comparing, which ignores letter case and Turkish letters.
+    """Key for comparing texts: "KRİTİK", "kri̇ti̇k" and "kritik" all give "kritik".
 
-    "KRİTİK", "kri̇ti̇k", "KRITIK" and "kritik" all become "kritik". Python's str.lower()
-    does not follow Turkish rules: it turns "İ" into "i" + a combining dot (U+0307),
-    which is removed here. Only used to compare; the text itself is never folded.
+    str.lower() turns "İ" into "i" + U+0307, so that dot is removed. Only used for
+    comparing; targets themselves are never lowercased.
     """
     text = unicodedata.normalize("NFC", text).lower().replace("̇", "")
     return text.translate(TURKISH_TO_ASCII)
@@ -79,34 +53,28 @@ NAME = re.compile(r"[A-Za-z][A-Za-z_]*")
 
 
 def contains_known_name(text: str) -> bool:
-    """True if the text names a known event code or sensor field, in any letter case."""
     return any(word.upper() in KNOWN_NAMES for word in NAME.findall(text))
 
 
-# ---------------- Logs ----------------
-# Characters that only appear in log lines, never in free text.
-LOG_SIGNS = set("=:;{[|")
+LOG_SIGNS = set("=:;{[|")  # never appear in free text
 
 
 def looks_like_log(text: str) -> bool:
-    """True if the text has the structure of a log line (it contains one of = : ; { [ |)."""
     return any(char in LOG_SIGNS for char in text)
 
 
 @dataclass
 class ParsedLog:
-    """The content of one log line."""
-
     syntax: str             # "bracket", "kv" or "json"
-    codes: list[str]        # event codes of the tag in upper case ([] = untagged line)
-    fields: dict[str, str]  # field name -> value text, in the order of the line
-    units: dict[str, str]   # field name -> unit in canonical spelling ("" = written without unit)
-    addr: str | None        # component address, or None if the line has none
-    ts: str | None          # time stamp, or None if the line has none
-    known: bool = True      # True: only known names; False: only names this model does not know
+    codes: list[str]        # tag codes ([] = untagged)
+    fields: dict[str, str]  # field name -> value text
+    units: dict[str, str]   # field name -> canonical unit ("" = no unit)
+    addr: str | None
+    ts: str | None
+    known: bool = True      # False: only names this model does not know
 
 
-# Spellings of each unit that appear in collected logs, compared in lower case.
+# unit spellings seen in the collected logs (lower case)
 UNIT_SPELLINGS = {
     "V": {"v", "volt", "volts"},
     "A": {"a", "amp", "amps"},
@@ -129,11 +97,10 @@ TIME = re.compile(r"([01]\d|2[0-3]):[0-5]\d:[0-5]\d")
 
 
 class _Number(str):
-    """The text of a JSON number exactly as written: 9.30 stays "9.30" (a float would be 9.3)."""
+    """A JSON number kept as text, so 9.30 stays "9.30"."""
 
 
 def _codes(names: list) -> list[str]:
-    """The event codes of a tag in upper case. Each must be a name and appear only once."""
     if not names or not all(isinstance(name, str) and not isinstance(name, _Number) and NAME.fullmatch(name)
                             for name in names):
         raise ValueError("bad tag")
@@ -144,12 +111,8 @@ def _codes(names: list) -> list[str]:
 
 
 def _fields(triples) -> tuple[dict[str, str], dict[str, str]]:
-    """Check (name, value, unit text) triples; return the values and the units by field name.
-
-    A known field must use a spelling of its own unit. An unknown field keeps its unit
-    (in canonical spelling if the spelling is known). Either all or none of the values
-    that take a unit must have one: a line where only some have it was cut or garbled.
-    """
+    """Check (name, value, unit) triples. Units must be all present or all missing;
+    otherwise the line was cut or garbled."""
     values, units = {}, {}
     for name, value, unit_text in triples:
         name = name.upper()
@@ -167,7 +130,7 @@ def _fields(triples) -> tuple[dict[str, str], dict[str, str]]:
 
 
 def _meta(parts: list[str], separator: str) -> tuple[str | None, str | None]:
-    """Read the address and time stamp parts. Both are optional; the address comes first."""
+    """Optional address and time stamp, in this order."""
     addr = ts = None
     for part in parts:
         key, _, value = part.partition(separator)
@@ -233,12 +196,8 @@ def _parse_json(line: str) -> ParsedLog:
 
 
 def parse_log(line: str) -> ParsedLog | None:
-    """Read a log line (after normalize_text). Returns None if it is not a valid line.
-
-    Tolerant to the letter case of names and to other spellings of units; strict about
-    everything else, so cut or garbled lines are rejected. A line must name either only
-    known events and fields, or only unknown ones: a mix means the line was garbled.
-    """
+    """Read a log line; None if it is not valid. Letter case and unit spelling may
+    vary, everything else is strict. Known and unknown names mixed -> None."""
     if line.startswith("{"):
         parser = _parse_json
     elif "=" in line:
@@ -260,21 +219,14 @@ def parse_log(line: str) -> ParsedLog | None:
 
 
 def write_log(parsed: ParsedLog, with_meta: bool = True) -> str:
-    """Write a parsed line in canonical form, with the generator's own format_log.
-
-    A clean line is written back exactly as it was. with_meta=False leaves out the
-    address and the time stamp (used to find repeated lines).
-    """
+    """Write the line in canonical form (with_meta=False: without address and time stamp)."""
     items = [(name, value, parsed.units[name]) for name, value in parsed.fields.items()]
     addr, ts = (parsed.addr, parsed.ts) if with_meta else (None, None)
     return format_log(parsed.codes, items, addr, ts, parsed.syntax)
 
 
 def normalize_log(text: str) -> str:
-    """The canonical form of a log line, as the model saw it in training.
-
-    Free text (no log structure) is only normalised as text.
-    """
+    """What the app calls before giving a line to the model."""
     text = normalize_text(text)
     parsed = parse_log(text) if looks_like_log(text) else None
     return write_log(parsed) if parsed else text

@@ -1,0 +1,82 @@
+{
+  "records": 63314,
+  "handled_correctly": 0.9968,
+  "drop_precision": 0.9999,
+  "drop_recall": 0.9786,
+  "kept_with_wrong_label": 0,
+  "expected_vs_actual": {
+    "keep -> keep": 38859,
+    "fix -> fix": 15612,
+    "drop -> drop": 8640,
+    "drop -> fix": 76,
+    "drop -> keep": 113,
+    "fix -> keep": 13,
+    "keep -> drop": 1
+  },
+  "per_noise": {
+    "no noise": {
+      "records": 38860,
+      "correct": 38859
+    },
+    "key_case": {
+      "records": 6280,
+      "correct": 6252
+    },
+    "whitespace": {
+      "records": 3028,
+      "correct": 3017
+    },
+    "garbled": {
+      "records": 1896,
+      "correct": 1825
+    },
+    "near_duplicate": {
+      "records": 944,
+      "correct": 943
+    },
+    "truncated": {
+      "records": 1863,
+      "correct": 1745
+    },
+    "target_mojibake": {
+      "records": 1709,
+      "correct": 1702
+    },
+    "duplicate": {
+      "records": 2370,
+      "correct": 2370
+    },
+    "empty": {
+      "records": 339,
+      "correct": 339
+    },
+    "unit_variant": {
+      "records": 4016,
+      "correct": 3999
+    },
+    "wrong_event": {
+      "records": 612,
+      "correct": 612
+    },
+    "target_nfd": {
+      "records": 1683,
+      "correct": 1678
+    },
+    "target_case": {
+      "records": 1871,
+      "correct": 1867
+    },
+    "target_ascii": {
+      "records": 1741,
+      "correct": 1739
+    },
+    "wrong_number": {
+      "records": 1246,
+      "correct": 1246
+    },
+    "log_mojibake": {
+      "records": 480,
+      "correct": 479
+    }
+  }
+}

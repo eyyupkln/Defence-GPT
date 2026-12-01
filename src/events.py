@@ -1,14 +1,7 @@
-"""Event definitions for the synthetic UAV telemetry dataset.
+"""Events, sensor value ranges and Turkish explanation templates.
 
-This file holds the event definitions (which events exist, which sensor fields
-describe them, their value ranges and the Turkish explanation templates) and one
-function that checks the definitions are consistent. The generator
-(generate_data.py) reads these definitions to build log lines.
-
-Modelled vehicle: a small electric UAV with a 3S LiPo battery, an ArduPilot-like
-autopilot (EKF3 navigation filter), a SiK-class telemetry radio and a companion
-computer. Thresholds come from ArduPilot where it publishes one; otherwise they
-are assumptions for this airframe. Each range below names its basis:
+Modelled vehicle: small electric UAV, 3S LiPo battery, ArduPilot-like autopilot,
+SiK telemetry radio. Sources of the thresholds:
 
   [AP-BATT]    BATT_LOW_VOLT default 10.5 V (Copter); low battery action RTL is recommended.
                https://ardupilot.org/copter/docs/failsafe-battery.html
@@ -27,18 +20,11 @@ are assumptions for this airframe. Each range below names its basis:
   [AP-FENCE]   The altitude ceiling (FENCE_ALT_MAX) is set by the user.
                https://ardupilot.org/copter/docs/common-geofencing-landing-page.html
   [ASSUMED]    Limit chosen for the modelled airframe; no public source.
-  (ArduPilot pages and source code accessed on 2026-11-30.)
+  (accessed 2026-11-30)
 
-Gaps are left between the normal range and the event range of each field, so the
-event can always be inferred from the values, even when the log has no event code.
-
-Template rules:
-- A placeholder is the field name in braces, e.g. {BAT_VOLT}.
-- The placeholder is replaced with the number exactly as it is written in the log,
-  so the model learns to copy numeric values unchanged.
-- The unit is written in the template itself, not in the placeholder. The log keeps
-  an ASCII unit (m/s/s), the Turkish text may use the proper symbol (m/s²).
-- Templates contain no other digits, so every number in a target comes from its log.
+Normal and event ranges do not overlap, so the event can be inferred from the values.
+In templates, {FIELD} is replaced by the number exactly as written in the log, and
+templates contain no other digits.
 """
 
 from dataclasses import dataclass
@@ -48,12 +34,9 @@ CRITICAL = "KRİTİK"
 WARNING = "UYARI"
 INFO = "BİLGİ"
 
-# Order used to sort the sentences of a compound log: most severe first.
-SEVERITY_RANK: dict[str, int] = {CRITICAL: 0, WARNING: 1, INFO: 2}
+SEVERITY_RANK: dict[str, int] = {CRITICAL: 0, WARNING: 1, INFO: 2}  # most severe first
 
-# Input that describes no known event (unknown sensors, or text that is not a log
-# line) gets this fixed target, so the model says it does not know the input
-# instead of inventing an explanation.
+# fixed target for input that describes no known event
 UNKNOWN_CODE = "UNKNOWN"
 UNKNOWN_SEVERITY = "TANIMSIZ"
 UNKNOWN_TARGET = "TANIMSIZ KAYIT: Bu log satırı tanınmadı."
@@ -80,9 +63,7 @@ class Event:
     templates: tuple[str, ...]  # Turkish paraphrases of the explanation
 
 
-# Normal operating range of every sensor field. The generator adds some of these
-# to a log line as context; they are not explained in the target text, so the
-# model has to learn which values matter. SYS_OK also uses these ranges.
+# normal range of every field; used for context fields (not explained) and SYS_OK
 NORMAL_FIELDS: tuple[Field, ...] = (
     Field("BAT_VOLT", "V", 10.8, 12.6, 2),    # 3.6-4.2 V per cell [AP-TUNE]
     Field("CURR", "A", 8.0, 30.0, 1),         # [ASSUMED]
@@ -328,17 +309,8 @@ def _overlaps(a: Field, b: Field) -> bool:
 
 
 def validate_events() -> None:
-    """Check that the event definitions are consistent.
-
-    Raises ValueError on the first problem, so a mistake is caught before any
-    data is generated. Checks:
-    1. every template uses exactly the placeholders of its event's fields,
-       contains no other digits and appears only once;
-    2. every event field has a normal range with the same unit;
-    3. no abnormal event range overlaps the normal range of its field, and no two
-       abnormal events on the same field overlap, so the event can be inferred
-       from the values alone.
-    """
+    """Raise ValueError if a template uses wrong placeholders or extra digits,
+    or if two ranges of the same field overlap."""
     import string
 
     for event in EVENTS:

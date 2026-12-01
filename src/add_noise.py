@@ -1,20 +1,9 @@
 """Add the noise of a real log collection pipeline to the clean records.
 
-Real collected logs are messy: different firmware versions write keys and units
-differently, the radio link cuts or garbles lines, the logger stores some lines
-twice, text is read with the wrong encoding, and the people who write the
-explanations make mistakes. This step adds these problems to a copy of the clean
-data on purpose and remembers exactly what it changed. The cleaning step only gets
-the noisy (id, log, target) records, and its decisions are checked against this
-ground truth afterwards.
+Writes data/raw/collected.jsonl ({id, log, target}, the input of the cleaning step)
+and data/raw/noise_truth.jsonl (what was changed; only used by measure_cleaning).
 
-Input:  data/raw/generated.jsonl   clean records from generate_data.py
-Output: data/raw/collected.jsonl   {id, log, target}: the only file the cleaning step reads
-        data/raw/noise_truth.jsonl {id, source_id, noise, duplicate_of}: used only to measure
-                                   the cleaning step; the cleaning code never reads it
-
-Run from the repository root:
-    python -m src.add_noise --seed 42
+Run: python -m src.add_noise --seed 42
 """
 
 import argparse
@@ -28,8 +17,7 @@ from src.data_io import read_jsonl, visible, write_jsonl
 from src.events import EVENTS, UNKNOWN_CODE, UNKNOWN_TARGET
 from src.generate_data import draw_value
 
-# Probability of each kind of noise, and what the cleaning step should do with a
-# record that has it: "fix" (repair it and keep the record) or "drop" (remove it).
+# kind of noise: (probability, what the cleaning step should do)
 NOISE = {
     # firmware and logger differences
     "key_case": (0.10, "fix"),         # bat_volt=9.36V, Bat_Volt=9.36V
@@ -53,14 +41,11 @@ NOISE = {
 DUPLICATE_RATE = 0.04        # the same line stored twice
 NEAR_DUPLICATE_RATE = 0.02   # the same line received again with a later time stamp
 
-# What the cleaning step should do for each flag (used to measure the cleaning step).
-ACTION = {name: action for name, (_, action) in NOISE.items()} | {"duplicate": "drop", "near_duplicate": "drop"}
+ACTION ={name: action for name, (_, action) in NOISE.items()} | {"duplicate": "drop", "near_duplicate": "drop"}
 
-# Event codes, field names, ADDR and TS: upper-case words of two or more letters.
-IDENTIFIER = re.compile(r"\b[A-Z][A-Z_]*[A-Z]\b")
+IDENTIFIER = re.compile(r"\b[A-Z][A-Z_]*[A-Z]\b")  # codes, field names, ADDR, TS
 
-# Other spellings of each unit that real loggers use. Longer units come first, so
-# that "m/s/s" is not read as "m". "º" is the ordinal sign, a look-alike of "°".
+# longer units first so "m/s/s" is not read as "m"; "º" looks like "°"
 UNIT_VARIANTS = {
     "m/s/s": ["M/S/S", "m/s²", "mpss"],
     "m/s": ["M/S", "mps", "m/sec"],
@@ -72,8 +57,7 @@ UNIT_VARIANTS = {
     "m": ["M", "meter", "mt"],
     "%": ["pct", "PCT", "percent"],
 }
-# A number followed by one of the units above (optionally after a space). The number
-# must not start inside a word, so the hex address 0x05B01A is not read as "01" + "A".
+# number + unit; the lookbehind skips digits inside hex addresses like 0x05B01A
 NUMBER_UNIT = re.compile(
     r"(?<![\w.])(-?\d+(?:\.\d+)?)( ?)(" + "|".join(re.escape(unit) for unit in UNIT_VARIANTS) + r")(?![\w/])"
 )
@@ -164,11 +148,7 @@ def wrong_number(target: str, rng: random.Random) -> str:
 
 
 def target_case(target: str, rng: random.Random) -> str:
-    """The whole target in lower or upper case, with Python's default (non-Turkish) rules.
-
-    This reproduces a real Turkish text problem: "KRİTİK".lower() gives "kri̇ti̇k"
-    (i + a combining dot) and "işlemci".upper() gives "IŞLEMCI" (I instead of İ).
-    """
+    """Lower or upper case with Python's non-Turkish rules ("KRİTİK".lower() -> "kri̇ti̇k")."""
     return target.lower() if rng.random() < 0.5 else target.upper()
 
 
@@ -234,9 +214,7 @@ def later_time(log: str, rng: random.Random) -> str | None:
 
 def add_noise(records: list[dict], seed: int) -> tuple[list[dict], list[dict]]:
     """Return the collected (noisy) records and the ground truth of what was changed."""
-    # A string seed gives this step its own random stream, unrelated to the
-    # generator's, while the whole pipeline still uses one seed number.
-    rng = random.Random(f"add_noise-{seed}")
+    rng =random.Random(f"add_noise-{seed}")
     collected, truth = [], []
 
     def store(log: str, target: str, source_id: int, flags: list[str], duplicate_of: int | None = None) -> int:

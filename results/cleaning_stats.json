@@ -1,0 +1,32 @@
+{
+  "collected": 63314,
+  "kept": 54673,
+  "repaired": 15688,
+  "dropped": 8641,
+  "repaired_by_step": {
+    "log_format": 8510,
+    "whitespace": 2649,
+    "encoding": 3251,
+    "label": 3067
+  },
+  "dropped_by_step": {
+    "log_format": 3179,
+    "duplicate": 3078,
+    "empty": 339,
+    "label": 1774,
+    "values": 89,
+    "encoding": 182
+  },
+  "drop_reasons": {
+    "log cannot be read": 3178,
+    "duplicate": 3078,
+    "empty log or target": 339,
+    "wrong target for unknown input": 31,
+    "tag does not match the values": 24,
+    "no event in the line": 32,
+    "target does not match the log": 1743,
+    "replacement character": 182,
+    "implausible value": 33,
+    "free text that names a sensor": 1
+  }
+}
