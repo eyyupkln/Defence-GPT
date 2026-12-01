@@ -1,0 +1,109 @@
+{
+  "size": {
+    "generated": 60000,
+    "collected": 63314,
+    "prepared": 54673,
+    "train": 43256,
+    "val": 5742,
+    "test": 5675
+  },
+  "records_per_event": {
+    "BAT_LOW": 2985,
+    "COMPASS_ERR": 3198,
+    "MOT_TEMP": 3309,
+    "SYS_OK": 11859,
+    "BAT_CRIT": 3014,
+    "ALT_HIGH": 3223,
+    "WIND_HIGH": 3152,
+    "SPD_HIGH": 3256,
+    "VIBE_HIGH": 3313,
+    "LINK_DEGR": 3077,
+    "TEMP_HIGH": 3180,
+    "UNKNOWN": 1768,
+    "COMM_FAIL": 2820,
+    "MOT_STALL": 3301,
+    "ALT_LOW": 2998,
+    "EKF_FAIL": 3003,
+    "GPS_WEAK": 2942,
+    "CURR_HIGH": 3259,
+    "GPS_LOST": 2822
+  },
+  "severity_per_split": {
+    "train": {
+      "UYARI": 19289,
+      "BİLGİ": 9490,
+      "KRİTİK": 13063,
+      "TANIMSIZ": 1414
+    },
+    "val": {
+      "KRİTİK": 1906,
+      "BİLGİ": 1180,
+      "UYARI": 2479,
+      "TANIMSIZ": 177
+    },
+    "test": {
+      "KRİTİK": 1898,
+      "UYARI": 2411,
+      "TANIMSIZ": 177,
+      "BİLGİ": 1189
+    }
+  },
+  "syntax_per_split": {
+    "train": {
+      "kv": 10678,
+      "json": 10679,
+      "bracket": 21212,
+      "text": 687
+    },
+    "val": {
+      "json": 1385,
+      "bracket": 2803,
+      "kv": 1466,
+      "text": 88
+    },
+    "test": {
+      "bracket": 2778,
+      "json": 1419,
+      "text": 78,
+      "kv": 1400
+    }
+  },
+  "two_event_records_per_split": {
+    "train": 9458,
+    "val": 1176,
+    "test": 1172
+  },
+  "untagged_per_split": {
+    "train": 11774,
+    "val": 1499,
+    "test": 1496
+  },
+  "length_characters": {
+    "log": {
+      "mean": 77.9,
+      "median": 77,
+      "p95": 119,
+      "max": 164
+    },
+    "target": {
+      "mean": 78.6,
+      "median": 73,
+      "p95": 139,
+      "max": 181
+    }
+  },
+  "length_words": {
+    "log": {
+      "mean": 9.3,
+      "median": 8,
+      "p95": 16,
+      "max": 22
+    },
+    "target": {
+      "mean": 10.9,
+      "median": 11,
+      "p95": 19,
+      "max": 25
+    }
+  }
+}
