@@ -1,82 +1,81 @@
 {
-  "records": 63314,
+  "records": 63041,
   "handled_correctly": 0.9968,
-  "drop_precision": 0.9999,
-  "drop_recall": 0.9786,
+  "drop_precision": 1.0,
+  "drop_recall": 0.976,
   "kept_with_wrong_label": 0,
   "expected_vs_actual": {
-    "keep -> keep": 38859,
-    "fix -> fix": 15612,
-    "drop -> drop": 8640,
-    "drop -> fix": 76,
-    "drop -> keep": 113,
-    "fix -> keep": 13,
-    "keep -> drop": 1
+    "keep -> keep": 38735,
+    "fix -> fix": 15903,
+    "drop -> drop": 8200,
+    "drop -> fix": 77,
+    "drop -> keep": 125,
+    "fix -> keep": 1
   },
   "per_noise": {
     "no noise": {
-      "records": 38860,
-      "correct": 38859
+      "records": 38735,
+      "correct": 38735
     },
     "key_case": {
-      "records": 6280,
-      "correct": 6252
-    },
-    "whitespace": {
-      "records": 3028,
-      "correct": 3017
-    },
-    "garbled": {
-      "records": 1896,
-      "correct": 1825
+      "records": 6260,
+      "correct": 6245
     },
     "near_duplicate": {
-      "records": 944,
-      "correct": 943
+      "records": 667,
+      "correct": 667
     },
-    "truncated": {
-      "records": 1863,
-      "correct": 1745
-    },
-    "target_mojibake": {
-      "records": 1709,
-      "correct": 1702
-    },
-    "duplicate": {
-      "records": 2370,
-      "correct": 2370
-    },
-    "empty": {
-      "records": 339,
-      "correct": 339
+    "whitespace": {
+      "records": 3140,
+      "correct": 3133
     },
     "unit_variant": {
-      "records": 4016,
-      "correct": 3999
+      "records": 3945,
+      "correct": 3929
     },
-    "wrong_event": {
-      "records": 612,
-      "correct": 612
-    },
-    "target_nfd": {
-      "records": 1683,
-      "correct": 1678
-    },
-    "target_case": {
-      "records": 1871,
-      "correct": 1867
-    },
-    "target_ascii": {
-      "records": 1741,
-      "correct": 1739
-    },
-    "wrong_number": {
-      "records": 1246,
-      "correct": 1246
+    "truncated": {
+      "records": 1883,
+      "correct": 1741
     },
     "log_mojibake": {
-      "records": 480,
-      "correct": 479
+      "records": 465,
+      "correct": 464
+    },
+    "target_mojibake": {
+      "records": 1732,
+      "correct": 1728
+    },
+    "target_case": {
+      "records": 2016,
+      "correct": 2013
+    },
+    "wrong_number": {
+      "records": 1019,
+      "correct": 1019
+    },
+    "wrong_event": {
+      "records": 639,
+      "correct": 639
+    },
+    "duplicate": {
+      "records": 2374,
+      "correct": 2374
+    },
+    "garbled": {
+      "records": 1932,
+      "correct": 1870
+    },
+    "target_nfd": {
+      "records": 1612,
+      "correct": 1605
+    },
+    "target_ascii": {
+      "records": 1784,
+      "correct": 1779
+    },
+    "empty": {
+      "records": 321,
+      "correct": 321
     }
   }
 }

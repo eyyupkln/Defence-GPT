@@ -1,107 +1,108 @@
 {
   "size": {
     "generated": 60000,
-    "collected": 63314,
-    "prepared": 54673,
-    "train": 43256,
-    "val": 5742,
-    "test": 5675
+    "collected": 63041,
+    "prepared": 54841,
+    "train": 43713,
+    "val": 5516,
+    "test": 5612
   },
   "records_per_event": {
-    "BAT_LOW": 2985,
-    "COMPASS_ERR": 3198,
-    "MOT_TEMP": 3309,
-    "SYS_OK": 11859,
-    "BAT_CRIT": 3014,
-    "ALT_HIGH": 3223,
-    "WIND_HIGH": 3152,
-    "SPD_HIGH": 3256,
-    "VIBE_HIGH": 3313,
-    "LINK_DEGR": 3077,
-    "TEMP_HIGH": 3180,
-    "UNKNOWN": 1768,
-    "COMM_FAIL": 2820,
-    "MOT_STALL": 3301,
-    "ALT_LOW": 2998,
-    "EKF_FAIL": 3003,
-    "GPS_WEAK": 2942,
-    "CURR_HIGH": 3259,
-    "GPS_LOST": 2822
+    "BAT_LOW": 2897,
+    "COMPASS_ERR": 2956,
+    "SPD_HIGH": 3107,
+    "BAT_CRIT": 3015,
+    "CURR_HIGH": 3075,
+    "SYS_OK": 7532,
+    "VALUES_OK": 6371,
+    "EKF_FAIL": 2903,
+    "LINK_DEGR": 2894,
+    "ALT_LOW": 2995,
+    "MOT_TEMP": 3165,
+    "MOT_STALL": 3127,
+    "VIBE_HIGH": 3180,
+    "GPS_WEAK": 2858,
+    "COMM_FAIL": 2774,
+    "GPS_LOST": 2678,
+    "TEMP_HIGH": 3084,
+    "ALT_HIGH": 3177,
+    "WIND_HIGH": 3033,
+    "UNKNOWN": 1721
   },
   "severity_per_split": {
     "train": {
-      "UYARI": 19289,
-      "BİLGİ": 9490,
-      "KRİTİK": 13063,
-      "TANIMSIZ": 1414
+      "UYARI": 18393,
+      "KRİTİK": 12823,
+      "BİLGİ": 11120,
+      "TANIMSIZ": 1377
     },
     "val": {
-      "KRİTİK": 1906,
-      "BİLGİ": 1180,
-      "UYARI": 2479,
-      "TANIMSIZ": 177
+      "TANIMSIZ": 172,
+      "KRİTİK": 1655,
+      "UYARI": 2299,
+      "BİLGİ": 1390
     },
     "test": {
-      "KRİTİK": 1898,
-      "UYARI": 2411,
-      "TANIMSIZ": 177,
-      "BİLGİ": 1189
+      "KRİTİK": 1762,
+      "BİLGİ": 1393,
+      "UYARI": 2285,
+      "TANIMSIZ": 172
     }
   },
   "syntax_per_split": {
     "train": {
-      "kv": 10678,
-      "json": 10679,
-      "bracket": 21212,
-      "text": 687
+      "json": 10858,
+      "bracket": 21238,
+      "kv": 10904,
+      "text": 713
     },
     "val": {
-      "json": 1385,
-      "bracket": 2803,
-      "kv": 1466,
-      "text": 88
+      "text": 80,
+      "kv": 1344,
+      "bracket": 2720,
+      "json": 1372
     },
     "test": {
-      "bracket": 2778,
-      "json": 1419,
-      "text": 78,
-      "kv": 1400
+      "json": 1339,
+      "kv": 1424,
+      "bracket": 2752,
+      "text": 97
     }
   },
   "two_event_records_per_split": {
-    "train": 9458,
-    "val": 1176,
-    "test": 1172
+    "train": 9353,
+    "val": 1177,
+    "test": 1171
   },
   "untagged_per_split": {
-    "train": 11774,
-    "val": 1499,
-    "test": 1496
+    "train": 19418,
+    "val": 2534,
+    "test": 2510
   },
   "length_characters": {
     "log": {
-      "mean": 77.9,
-      "median": 77,
-      "p95": 119,
-      "max": 164
+      "mean": 66.2,
+      "median": 65,
+      "p95": 111,
+      "max": 162
     },
     "target": {
-      "mean": 78.6,
-      "median": 73,
-      "p95": 139,
-      "max": 181
+      "mean": 77.3,
+      "median": 66,
+      "p95": 140,
+      "max": 183
     }
   },
   "length_words": {
     "log": {
-      "mean": 9.3,
-      "median": 8,
-      "p95": 16,
+      "mean": 7.9,
+      "median": 7,
+      "p95": 15,
       "max": 22
     },
     "target": {
-      "mean": 10.9,
-      "median": 11,
+      "mean": 10.6,
+      "median": 9,
       "p95": 19,
       "max": 25
     }
