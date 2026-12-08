@@ -61,6 +61,7 @@ class Event:
     severity: str               # CRITICAL, WARNING or INFO
     fields: tuple[Field, ...]   # fields whose values appear in the explanation
     templates: tuple[str, ...]  # Turkish paraphrases of the explanation
+    log_code: str = ""          # code written in the log, if it is not `code`
 
 
 # normal range of every field; used for context fields (not explained) and SYS_OK
@@ -208,7 +209,7 @@ EVENTS: tuple[Event, ...] = (
     Event(
         code="ALT_HIGH",
         severity=WARNING,
-        fields=(Field("ALT", "m", 401, 600, 0),),  # 400 m ceiling [AP-FENCE], value [ASSUMED]
+        fields=(Field("ALT", "m", 401, 3000, 0),),  # 400 m ceiling [AP-FENCE], value [ASSUMED]
         templates=(
             "İRTİFA TAVANI AŞILDI: İrtifa {ALT}m. İzin verilen azami yüksekliğin üzerinde.",
             "Araç {ALT}m ile irtifa sınırını geçti; alçalma başlatılmalı.",
@@ -296,6 +297,19 @@ EVENTS: tuple[Event, ...] = (
             "BİLGİ: Batarya {BAT_VOLT}V, irtifa {ALT}m ve {GPS_SAT} uydu ile uçuş nominal.",
             "Rutin durum raporu: batarya {BAT_VOLT}V, {ALT}m irtifa, {GPS_SAT} uydu. Herhangi bir sorun yok.",
         ),
+    ),
+    # only normal values, but not the three fields of a full status line
+    Event(
+        code="VALUES_OK",
+        severity=INFO,
+        fields=(),
+        templates=(
+            "DEĞERLER NORMAL: Kayıttaki tüm sensör değerleri normal aralıkta.",
+            "Kayıttaki sensör değerlerinde sorun yok; hepsi normal aralıkta.",
+            "BİLGİ: Okunan tüm değerler normal sınırlar içinde.",
+            "Arıza belirtisi yok, kayıttaki değerler beklenen aralıkta.",
+        ),
+        log_code="SYS_OK",
     ),
 )
 

@@ -25,17 +25,22 @@ from src.events import (
     validate_events,
 )
 
-# single: one abnormal event, compound: two, normal: SYS_OK, unknown: no known event
-KIND_WEIGHTS = {"single": 0.57, "compound": 0.20, "normal": 0.20, "unknown": 0.03}
+# single: one abnormal event, compound: two, normal: full SYS_OK line,
+# partial: only some normal values, unknown: no known event
+KIND_WEIGHTS = {"single": 0.52, "compound": 0.20, "normal": 0.13, "partial": 0.12, "unknown": 0.03}
 SYNTAX_WEIGHTS = {"bracket": 0.50, "kv": 0.25, "json": 0.25}
-UNTAGGED_RATE = 0.25  # no event code: the event must be inferred from the values
+UNTAGGED_RATE = 0.40          # no event code: the event must be inferred from the values
+PARTIAL_UNTAGGED_RATE = 0.70  # healthy values are usually written without a code
 CONTEXT_COUNT_WEIGHTS = {0: 0.30, 1: 0.30, 2: 0.25, 3: 0.15}  # extra normal fields per line
+PARTIAL_COUNT_WEIGHTS = {1: 0.40, 2: 0.30, 3: 0.20, 4: 0.10}  # fields of a "partial" line
 
 # format variations that stay in the clean data
+BARE_RATE = 0.25           # neither address nor time, e.g. values pasted into the app
 MISSING_ADDR_RATE = 0.15
 MISSING_TS_RATE = 0.15
 UNITLESS_RATE = 0.10       # "BAT_VOLT=9.36"
 SHORT_NUMBER_RATE = 0.15   # "9.2" instead of "9.20"
+LONG_NUMBER_RATE = 0.15    # "9.2047" instead of "9.20"
 
 # systems an electric UAV does not have
 UNKNOWN_CODES = ("FUEL_LOW", "HYD_FAIL", "OIL_HOT", "SERVO_ERR", "CAM_FAULT", "GEAR_STUCK", "PAYLOAD_ERR")
@@ -50,7 +55,7 @@ UNKNOWN_FIELDS = (
 FILLER_WORDS = ("merhaba", "test", "deneme", "hello", "rapor", "durum", "kontrol", "veri")
 
 ABNORMAL_EVENTS = tuple(event for event in EVENTS if event.severity != INFO)
-NORMAL_EVENT = EVENTS_BY_CODE["SYS_OK"]
+SYS_OK, VALUES_OK = EVENTS_BY_CODE["SYS_OK"], EVENTS_BY_CODE["VALUES_OK"]
 KNOWN_NAMES = frozenset([event.code for event in EVENTS] + [field.name for field in NORMAL_FIELDS])
 
 
@@ -65,15 +70,24 @@ def draw_value(field: Field, rng: random.Random) -> str:
     return f"{steps / scale:.{field.decimals}f}"
 
 
-def vary_number(text: str, rng: random.Random) -> str:
-    """Sometimes drop trailing zeros: "9.20" -> "9.2"."""
-    if "." in text and rng.random() < SHORT_NUMBER_RATE:
+def random_number(field: Field, rng: random.Random) -> str:
+    """draw_value, but sometimes with fewer or more digits: "9.20" -> "9.2" or "9.2047"."""
+    text = draw_value(field, rng)
+    choice = rng.random()
+    if choice < SHORT_NUMBER_RATE and "." in text:
         return text.rstrip("0").rstrip(".")
+    if choice > 1 - LONG_NUMBER_RATE and field.name != "GPS_SAT":  # a count has no decimals
+        digits = "".join(rng.choices(string.digits, k=rng.randint(1, 2)))
+        longer = text + digits if "." in text else f"{text}.{digits}"
+        if field.low <= float(longer) <= field.high:
+            return longer
     return text
 
 
 def random_meta(rng: random.Random) -> tuple[str | None, str | None]:
-    """Random address and time stamp, each sometimes left out."""
+    """Random address and time stamp, sometimes left out."""
+    if rng.random() < BARE_RATE:
+        return None, None
     addr = f"0x{rng.randrange(0x1000000):06X}"
     ts = f"{rng.randrange(24):02d}:{rng.randrange(60):02d}:{rng.randrange(60):02d}"
     return (None if rng.random() < MISSING_ADDR_RATE else addr,
@@ -83,7 +97,9 @@ def random_meta(rng: random.Random) -> tuple[str | None, str | None]:
 def choose_events(kind: str, rng: random.Random) -> list[Event]:
     """Events of one record, most severe first."""
     if kind == "normal":
-        return [NORMAL_EVENT]
+        return [SYS_OK]
+    if kind == "partial":
+        return [VALUES_OK]
     if kind == "single":
         return [rng.choice(ABNORMAL_EVENTS)]
     # two events must not share a field (BAT_LOW and BAT_CRIT cannot happen together)
@@ -93,7 +109,11 @@ def choose_events(kind: str, rng: random.Random) -> list[Event]:
             return sorted([first, second], key=lambda event: SEVERITY_RANK[event.severity])
 
 
-def choose_context(used_names: set[str], rng: random.Random) -> list[Field]:
+def choose_context(kind: str, used_names: set[str], rng: random.Random) -> list[Field]:
+    while kind == "partial":
+        fields = rng.sample(NORMAL_FIELDS, weighted_choice(PARTIAL_COUNT_WEIGHTS, rng))
+        if not all(field in fields for field in SYS_OK.fields):  # that would be a full SYS_OK line
+            return fields
     available = [field for field in NORMAL_FIELDS if field.name not in used_names]
     return rng.sample(available, weighted_choice(CONTEXT_COUNT_WEIGHTS, rng))
 
@@ -142,19 +162,18 @@ def make_event_record(kind: str, rng: random.Random) -> tuple[dict, str]:
     """Returns the record and its line without address/time stamp (used to avoid repeats)."""
     events = choose_events(kind, rng)
     event_fields = [field for event in events for field in event.fields]
-    values = {field.name: vary_number(draw_value(field, rng), rng) for field in event_fields}
-    context_fields = choose_context(set(values), rng)
-    context = {field.name: vary_number(draw_value(field, rng), rng) for field in context_fields}
+    values = {field.name: random_number(field, rng) for field in event_fields}
+    context_fields = choose_context(kind, set(values), rng)
+    context = {field.name: random_number(field, rng) for field in context_fields}
 
     items = [(field.name, values[field.name], field.unit) for field in event_fields]
     items += [(field.name, context[field.name], field.unit) for field in context_fields]
     rng.shuffle(items)
 
-    tagged = rng.random() >= UNTAGGED_RATE
+    tagged = rng.random() >= (PARTIAL_UNTAGGED_RATE if kind == "partial" else UNTAGGED_RATE)
     syntax = weighted_choice(SYNTAX_WEIGHTS, rng)
     units = rng.random() >= UNITLESS_RATE
-    codes = [event.code for event in events]
-    tag = codes if tagged else []
+    tag = [event.log_code or event.code for event in events] if tagged else []
     addr, ts = random_meta(rng)
 
     template_ids = [rng.randrange(len(event.templates)) for event in events]
@@ -165,7 +184,7 @@ def make_event_record(kind: str, rng: random.Random) -> tuple[dict, str]:
     record = {
         "log": format_log(tag, items, addr, ts, syntax, units),
         "target": target,
-        "events": codes,
+        "events": [event.code for event in events],
         "values": values,
         "context": context,
         "template_ids": template_ids,
@@ -190,7 +209,7 @@ def make_unknown_record(rng: random.Random) -> tuple[dict, str]:
     """Unknown sensors or free text; the target is always UNKNOWN_TARGET."""
     if rng.random() < 0.5:
         fields = rng.sample(UNKNOWN_FIELDS, rng.randint(1, 3))
-        items = [(field.name, vary_number(draw_value(field, rng), rng), field.unit) for field in fields]
+        items = [(field.name, random_number(field, rng), field.unit) for field in fields]
         tagged = rng.random() >= UNTAGGED_RATE
         syntax = weighted_choice(SYNTAX_WEIGHTS, rng)
         units = rng.random() >= UNITLESS_RATE

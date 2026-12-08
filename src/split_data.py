@@ -2,7 +2,7 @@
 
 Records that explain the same events with the same numbers form a group, and a
 group always goes to one split. So no log line and no target is shared between
-splits (except the fixed unknown-input sentence). Every event combination is
+splits (except the fixed sentences without numbers). Every event combination is
 split separately, so all splits have the same mix of events.
 
 Run: python -m src.split_data --seed 42
@@ -14,17 +14,17 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from src.data_io import read_jsonl, write_json, write_jsonl
-from src.events import UNKNOWN_CODE, UNKNOWN_TARGET
 from src.normalize import looks_like_log, parse_log, write_log
 
 SHARES = {"train": 0.8, "val": 0.1, "test": 0.1}
 
 
 def group_key(record: dict) -> tuple:
-    if record["events"] == [UNKNOWN_CODE]:
-        return (UNKNOWN_CODE, record["log"])
+    fields = record["values"] or record["context"]  # VALUES_OK explains no number: use all its fields
+    if not fields:  # unknown input
+        return (tuple(record["events"]), record["log"])
     # values as numbers: "9.2" and "9.20" are the same
-    values = tuple(sorted((name, float(value)) for name, value in record["values"].items()))
+    values = tuple(sorted((name, float(value)) for name, value in fields.items()))
     return (tuple(sorted(record["events"])), values)
 
 
@@ -60,7 +60,7 @@ def content(log: str) -> str:
 def leakage(splits: dict) -> dict:
     """Number of log lines and targets shared by each pair of splits (should be 0)."""
     logs = {name: {content(r["log"]) for r in records} for name, records in splits.items()}
-    targets = {name: {r["target"] for r in records} - {UNKNOWN_TARGET} for name, records in splits.items()}
+    targets = {name: {r["target"] for r in records if r["values"]} for name, records in splits.items()}
     return {
         f"{a}-{b}": {"shared_logs": len(logs[a] & logs[b]), "shared_targets": len(targets[a] & targets[b])}
         for a, b in (("train", "val"), ("train", "test"), ("val", "test"))
