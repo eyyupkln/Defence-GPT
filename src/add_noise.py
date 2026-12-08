@@ -13,7 +13,7 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
-from src.data_io import read_jsonl, visible, write_jsonl
+from src.data_io import read_jsonl, write_jsonl
 from src.events import EVENTS, UNKNOWN_CODE, UNKNOWN_TARGET
 from src.generate_data import draw_value
 
@@ -243,7 +243,6 @@ def expected_action(flags: list[str]) -> str:
 
 
 def summarize(clean: list[dict], collected: list[dict], truth: list[dict]) -> None:
-    """Print the noise counts and one before/after example per kind of noise."""
     print(f"clean records    : {len(clean)}")
     print(f"collected records: {len(collected)} (duplicates included)")
     names = [*NOISE, "duplicate", "near_duplicate"]
@@ -251,17 +250,6 @@ def summarize(clean: list[dict], collected: list[dict], truth: list[dict]) -> No
     print("noise counts     : " + ", ".join(f"{name}={flags[name]}" for name in names))
     actions = Counter(expected_action(item["noise"]) for item in truth)
     print("expected actions : " + ", ".join(f"{action}={actions[action]}" for action in ("keep", "fix", "drop")))
-    print("\nOne example per kind of noise (before -> after):")
-    clean_by_id = {record["id"]: record for record in clean}
-    for name in names:
-        item = next((item for item in truth if item["noise"] == [name]), None)  # only this noise
-        if item is None:
-            continue
-        before, after = clean_by_id[item["source_id"]], collected[item["id"]]
-        field = "target" if name.startswith(("target", "wrong")) else "log"
-        if name == "empty":
-            field = "log" if after["log"] == "" else "target"
-        print(f"  {name} ({field}):\n    {visible(before[field])}\n    {visible(after[field])}")
 
 
 def main() -> None:

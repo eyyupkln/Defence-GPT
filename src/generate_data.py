@@ -250,16 +250,12 @@ def generate_dataset(n: int, seed: int) -> list[dict]:
 
 
 def summarize(records: list[dict]) -> None:
+    """Print only numbers: Turkish letters can crash print() when Windows sends the output to a file."""
     print(f"records : {len(records)}")
-    for key in ("severity", "syntax", "tagged"):
+    for key in ("syntax", "tagged"):
         counts = Counter(record[key] for record in records)
         print(f"{key:8s}: " + ", ".join(f"{value}={count}" for value, count in counts.most_common()))
     print(f"compound: {sum(len(record['events']) == 2 for record in records)}")
-    print("\nOne example per syntax:")
-    for syntax in (*SYNTAX_WEIGHTS, "text"):
-        example = next((record for record in records if record["syntax"] == syntax), None)
-        if example:
-            print(f"  [{syntax}] {example['log']}\n      -> {example['target']}")
 
 
 def main() -> None:
