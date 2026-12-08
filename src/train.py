@@ -1,0 +1,97 @@
+"""Train the model on the training split and keep the epoch with the lowest validation loss.
+
+Run: python -m src.train
+"""
+
+import argparse
+import random
+import time
+from pathlib import Path
+
+import torch
+import yaml
+from torch.utils.data import DataLoader
+
+from src.data_io import read_jsonl, write_json
+from src.dataset import IGNORE, LogDataset, collate
+from src.model import TelemetryGPT
+from src.tokenizer import BPETokenizer
+
+MODEL_KEYS = ("embedding_dim", "num_heads", "num_layers", "block_size", "dropout")
+
+
+@torch.no_grad()
+def validation_loss(model: TelemetryGPT, loader: DataLoader, device: str) -> float:
+    """Mean loss per explanation token over the whole split."""
+    model.eval()
+    total = tokens = 0
+    for ids, labels in loader:
+        ids, labels = ids.to(device), labels.to(device)
+        count = (labels != IGNORE).sum().item()
+        total += model(ids, labels)[1].item() * count
+        tokens += count
+    model.train()
+    return total / tokens
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=Path, default=Path("config.yaml"))
+    parser.add_argument("--data-dir", type=Path, default=Path("data/processed"))
+    parser.add_argument("--checkpoint-dir", type=Path, default=Path("checkpoints"))
+    parser.add_argument("--log", type=Path, default=Path("results/training_log.json"))
+    args = parser.parse_args()
+
+    config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+    random.seed(config["seed"])
+    torch.manual_seed(config["seed"])
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+
+    tokenizer = BPETokenizer.load(args.checkpoint_dir / "tokenizer.json")
+    loaders = {}
+    for name in ("train", "val"):
+        dataset = LogDataset(read_jsonl(args.data_dir / f"{name}.jsonl"), tokenizer, config["block_size"])
+        loaders[name] = DataLoader(dataset, config["batch_size"], shuffle=name == "train", collate_fn=collate)
+
+    model_config = {"vocab_size": len(tokenizer), **{key: config[key] for key in MODEL_KEYS}}
+    model = TelemetryGPT(**model_config).to(device)
+    parameters = sum(p.numel() for p in model.parameters())
+    print(f"device: {device}, parameters: {parameters:,}")
+
+    optimizer = torch.optim.AdamW(model.parameters(), lr=config["learning_rate"])
+    steps = config["epochs"] * len(loaders["train"])
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=steps)
+
+    history, best = [], float("inf")
+    start = time.time()
+    for epoch in range(1, config["epochs"] + 1):
+        running = 0.0
+        for ids, labels in loaders["train"]:
+            _, loss = model(ids.to(device), labels.to(device))
+            optimizer.zero_grad()
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), config["grad_clip"])
+            optimizer.step()
+            scheduler.step()
+            running += loss.item()
+        train_loss = running / len(loaders["train"])
+        val_loss = validation_loss(model, loaders["val"], device)
+        minutes = (time.time() - start) / 60
+        history.append({"epoch": epoch, "train_loss": round(train_loss, 4), "val_loss": round(val_loss, 4)})
+        print(f"epoch {epoch}: train {train_loss:.4f}, val {val_loss:.4f}, {minutes:.1f} min", flush=True)
+        if val_loss < best:
+            best = val_loss
+            torch.save({"config": model_config, "model": model.state_dict()}, args.checkpoint_dir / "model.pt")
+
+    write_json({
+        "device": torch.cuda.get_device_name() if device == "cuda" else "cpu",
+        "parameters": parameters,
+        "minutes": round((time.time() - start) / 60, 1),
+        "config": config,
+        "best_epoch": min(history, key=lambda h: h["val_loss"])["epoch"],
+        "history": history,
+    }, args.log)
+
+
+if __name__ == "__main__":
+    main()
