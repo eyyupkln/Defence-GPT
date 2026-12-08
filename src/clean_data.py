@@ -37,7 +37,7 @@ from src.normalize import (
 )
 
 ABNORMAL_EVENTS = [event for event in EVENTS if event.severity != INFO]
-SYS_OK = EVENTS_BY_CODE["SYS_OK"]
+SYS_OK, VALUES_OK = EVENTS_BY_CODE["SYS_OK"], EVENTS_BY_CODE["VALUES_OK"]
 
 
 def template_pattern(template: str) -> str:
@@ -140,15 +140,15 @@ def step_values(work: dict) -> str | None:
         if state != "normal":
             found.append(state)
     if not found:
-        if not all(field.name in parsed.fields for field in SYS_OK.fields):
-            return "no event in the line"
-        found = [SYS_OK]
+        full_status = all(field.name in parsed.fields for field in SYS_OK.fields)
+        found = [SYS_OK if full_status else VALUES_OK]
     if len(found) > 2:
         return "more than two events"
     if parsed.codes:
-        if sorted(parsed.codes) != sorted(event.code for event in found):
+        event_of = {event.log_code or event.code: event for event in found}
+        if sorted(parsed.codes) != sorted(event_of):
             return "tag does not match the values"
-        work["orders"] = [[EVENTS_BY_CODE[code] for code in parsed.codes]]
+        work["orders"] = [[event_of[code] for code in parsed.codes]]
     else:
         found.sort(key=lambda event: SEVERITY_RANK[event.severity])
         same_severity = len(found) == 2 and found[0].severity == found[1].severity
