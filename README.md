@@ -17,7 +17,7 @@ Input (raw log):
 [BAT_CRIT] BAT_VOLT=9.2V | ADDR:0x1A2B3C | TS:14:45:22
 
 Output (model, Turkish):
-BATARYA KRİTİK: Gerilim 9.2V seviyesine düştü. Sistem acil iniş protokolünü başlattı.
+KRİTİK: Batarya 9.2V. Görev iptal edildi, araç hemen iniyor.
 ```
 
 ## 2. Requirements
@@ -41,9 +41,10 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-`requirements.txt` installs the CPU build of PyTorch, which is all the app needs. To train on an NVIDIA GPU,
-install the CUDA build of the same version **before** the requirements:
-`pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121`.
+On Windows and macOS this installs the CPU build of PyTorch, which is all the app needs. To train on an NVIDIA GPU
+under Windows, install the CUDA build of the same version **before** the requirements:
+`pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121`. On Linux, pip installs a larger CUDA
+build, which also runs without a GPU.
 
 ## 4. Data
 
@@ -111,6 +112,7 @@ python -m src.evaluate
 
 This evaluates the model and two rule-based systems (`src/baseline.py`) on the test split and writes
 `results/test_metrics.json`. Every event has four valid explanations, so an output is compared with all of them.
+On a laptop CPU this takes about 11 minutes, and nothing is printed until the whole test split is translated.
 
 - **Code lookup** reads the event code and fills in a template. It cannot explain a log without an event code.
 - **Full rules** also infers the event from the value ranges. The data was generated with the same ranges, so this
@@ -145,11 +147,11 @@ values a fault (`BAT_VOLT=12.1V`), and it cut numbers with more digits than in t
 `9.36V`), because the generator never wrote such logs. The generator now writes them, and the model was trained again.
 
 **Known limits.** 100 of the 111 remaining errors are in logs without an event code; in 55 logs with two faults only one
-is explained. 16 of 4,047 logs with a fault are described as normal. A healthy altitude
-written alone (`ALT=110m`) is still sometimes called too high, and a number with repeated digits can lose or gain one
-(`333` becomes `33`). The test split comes from the same generator as the
-training data, so these numbers do not show how the model handles other logs: sentences such as `Battery 1 is critical
-9.20V` are answered with "TANIMSIZ KAYIT", and a cut line can get an invented number.
+is explained. 16 of 4,047 logs with a fault are described as normal. A healthy altitude written alone is still sometimes
+called too high (`ALT: 110 m`), and a number with repeated digits can lose or gain one (`ALT=555m` is explained as
+`55m`). The test split comes from the same generator as the training data, so these numbers do not show how the model
+handles other logs: sentences such as `Battery 1 is critical 9.20V` are answered with "TANIMSIZ KAYIT", and a cut line
+can get an invented number (`[BAT_CRIT] BAT_VO` is explained with 8.6V).
 
 ## 10. Credits
 
