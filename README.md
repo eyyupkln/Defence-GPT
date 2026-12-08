@@ -65,38 +65,58 @@ It runs the steps below in order; each one can also be run on its own with `pyth
 
 | Step | What it does | Output |
 |---|---|---|
-| `generate_data` | 60,000 clean records: 18 event types with 4 Turkish paraphrases each, 3 log syntaxes, logs with and without event code, logs with two events | `data/raw/generated.jsonl` |
-| `add_noise` | the noise of a real collection pipeline: 13 kinds, e.g. cut lines, unit spellings, encoding errors, wrong labels, duplicates | `data/raw/collected.jsonl` |
+| `generate_data` | 60,000 clean records: 17 faults and warnings and 2 normal states with 4 Turkish paraphrases each, 3 log syntaxes, logs with and without event code, logs with two events | `data/raw/generated.jsonl` |
+| `add_noise` | the noise of a real collection pipeline: 15 kinds, e.g. cut lines, unit spellings, encoding errors, wrong labels, duplicates | `data/raw/collected.jsonl` |
 | `clean_data` | 7 cleaning steps: repairs encoding, whitespace, letter case and units; drops unreadable lines, wrong labels and duplicates | `data/processed/clean.jsonl`, `results/cleaning_stats.json` |
 | `measure_cleaning` | checks every cleaning decision against the ground truth of the noise step | `results/cleaning_quality.json` |
 | `split_data` | train / validation / test (80/10/10); records that explain the same events and numbers stay in one split | `data/processed/{train,val,test}.jsonl`, `results/split_stats.json` |
 | `data_stats` | size, class balance and text lengths, with plots, and a small sample | `results/data_stats.json`, `results/plots/`, `data/sample/` |
 
 The full data is created by the script and is not in the repository; `data/sample/` holds 50 records of each
-split. Result: 54,673 prepared records (train 43,256 / validation 5,742 / test 5,675). The cleaning step handles
-99.7% of the collected records correctly and leaves no record with a wrong label, and no log line or target is
-shared between two splits (see `results/`).
+split. Result: 54,841 prepared records (train 43,713 / validation 5,516 / test 5,612). The cleaning step handles
+99.7% of the collected records correctly and leaves no record with a wrong label. No log line and no explanation with
+numbers is shared between two splits (see `results/`).
 
 ## 5. Training
 
+Prepare the data first (section 4), then:
+
+```bash
+python -m src.tokenizer
+python -m src.train
+```
+
 | | |
 |---|---|
-| **Model** | Decoder-only Transformer (GPT-style), trained from scratch, ~5.2M parameters |
-| **Tokenizer** | My own BPE tokenizer, vocabulary size 4,000 |
-| **Hardware** | NVIDIA GeForce RTX 3050 Ti Laptop GPU |
+| **Model** | Decoder-only Transformer (GPT-style), trained from scratch, 3.9M parameters |
+| **Tokenizer** | My own BPE tokenizer, trained on the training split, 1,375 tokens; digits are never merged |
+| **Settings** | `config.yaml`: 10 epochs, batch size 64, AdamW, learning rate 3e-4 with cosine annealing |
+| **Random seed** | 42 |
+| **Hardware and time** | NVIDIA GeForce RTX 3050 Ti Laptop GPU, 8 minutes |
 
-The training command, the random seed and the observed training time will be added at Checkpoint 3.
+The proposal planned a vocabulary of 4,000 and 5.2M parameters. The data does not contain enough different words
+for 4,000 tokens, so the vocabulary, and with it the model, is smaller. The loss is computed only on the
+explanation, not on the log. The losses of every epoch are in `results/training_log.json`.
 
 ## 6. Model Weights
 
-The trained weights will be published on the Hugging Face Hub. The app downloads them on first run and
-loads them on the CPU. The link will be added at Checkpoint 3.
+Training writes the weights and the tokenizer to `checkpoints/` (not in the repository). They will be published on
+the Hugging Face Hub with the app, which downloads them on first run and loads them on the CPU.
 
 ## 7. Evaluation
 
-Metrics: BLEU / chrF, exact match, numeric value accuracy and event type accuracy, compared against a
-rule-based baseline. The command that reproduces the metrics on my own test split will be added at
-Checkpoint 3, and the external data test at the final submission.
+```bash
+python -m src.evaluate
+```
+
+This evaluates the model and two rule-based systems (`src/baseline.py`) on the test split and writes
+`results/test_metrics.json`. Every event has four valid explanations, so an output is compared with all of them.
+
+- **Code lookup** reads the event code and fills in a template. It cannot explain a log without an event code.
+- **Full rules** also infers the event from the value ranges. The data was generated with the same ranges, so this
+  system solves the test split completely. The model has to show its value on logs these rules cannot read.
+
+The test on external data will be added at the final submission.
 
 ## 8. Running the App
 
@@ -105,7 +125,31 @@ and a screenshot will be added at the final submission.
 
 ## 9. Results
 
-The main metrics table will be added from Checkpoint 3 on.
+Test split (5,612 records):
+
+| Metric | Code lookup | Model | Full rules |
+|---|---:|---:|---:|
+| Exact match (one of the valid explanations) | 57.5% | **98.0%** | 100% |
+| Exact match, logs with an event code | 100% | 99.6% | 100% |
+| Exact match, logs without an event code | 0% | **95.8%** | 100% |
+| Event accuracy | 57.5% | **98.2%** | 100% |
+| Numeric value accuracy | 65.3% | **98.1%** | 100% |
+| BLEU | 0.673 | **0.990** | 1.000 |
+| chrF | 0.609 | **0.992** | 1.000 |
+
+With an event code a simple lookup is enough. Without one, the event has to be inferred from the values: the model
+learned this from examples, the full rules are given the ranges.
+
+**Error analysis.** A first model made two kinds of errors that its test split could not show. It called single healthy
+values a fault (`BAT_VOLT=12.1V`), and it cut numbers with more digits than in the training data (`9.367V` became
+`9.36V`), because the generator never wrote such logs. The generator now writes them, and the model was trained again.
+
+**Known limits.** 100 of the 111 remaining errors are in logs without an event code; in 55 logs with two faults only one
+is explained. 16 of 4,047 logs with a fault are described as normal. A healthy altitude
+written alone (`ALT=110m`) is still sometimes called too high, and a number with repeated digits can lose or gain one
+(`333` becomes `33`). The test split comes from the same generator as the
+training data, so these numbers do not show how the model handles other logs: sentences such as `Battery 1 is critical
+9.20V` are answered with "TANIMSIZ KAYIT", and a cut line can get an invented number.
 
 ## 10. Credits
 
@@ -115,9 +159,9 @@ The main metrics table will be added from Checkpoint 3 on.
   requirements.
 - **AI tools used:**
   - **Claude (Anthropic), via Claude Code:** checking the course requirements, planning the repository
-    structure and the data pipeline, writing and reviewing the data preparation code in `src/` together with
-    me, looking up the ArduPilot thresholds, and drafting PROPOSAL.md and the README. I reviewed and ran every
-    step myself.
+    structure and the data pipeline, writing and reviewing the data preparation, tokenizer, model, training
+    and evaluation code in `src/` together with me, looking up the ArduPilot thresholds, and drafting
+    PROPOSAL.md and the README. I reviewed and ran every step myself.
 - **External resources:**
   - [ArduPilot documentation](https://ardupilot.org/) (CC BY-SA 3.0): event thresholds
     ([battery failsafe](https://ardupilot.org/copter/docs/failsafe-battery.html),
