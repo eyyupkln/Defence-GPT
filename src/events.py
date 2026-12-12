@@ -24,7 +24,8 @@ SiK telemetry radio. Sources of the thresholds:
 
 Normal and event ranges do not overlap, so the event can be inferred from the values.
 In templates, {FIELD} is replaced by the number exactly as written in the log, and
-templates contain no other digits.
+templates contain no other digits. A fault or warning also has templates without
+numbers, used when the log names the event but gives no value ("[GPS_LOST] | TS:...").
 """
 
 from dataclasses import dataclass
@@ -61,7 +62,16 @@ class Event:
     severity: str               # CRITICAL, WARNING or INFO
     fields: tuple[Field, ...]   # fields whose values appear in the explanation
     templates: tuple[str, ...]  # Turkish paraphrases of the explanation
+    no_value_templates: tuple[str, ...] = ()  # paraphrases without numbers, for a log without the value
     log_code: str = ""          # code written in the log, if it is not `code`
+
+    def has_values(self, values: dict[str, str]) -> bool:
+        """True if the log gives every value this event explains."""
+        return all(field.name in values for field in self.fields)
+
+    def templates_for(self, values: dict[str, str]) -> tuple[str, ...]:
+        """The templates with numbers if the log gives the values, otherwise the ones without numbers."""
+        return self.templates if self.has_values(values) else self.no_value_templates
 
 
 # normal range of every field; used for context fields (not explained) and SYS_OK
@@ -100,6 +110,12 @@ EVENTS: tuple[Event, ...] = (
             "UYARI: Batarya {BAT_VOLT}V. Düşük batarya güvenlik modu devrede, araç geri dönüyor.",
             "Düşük batarya uyarısı: gerilim {BAT_VOLT}V, görev yarıda kesilerek dönüş başlatıldı.",
         ),
+        no_value_templates=(
+            "BATARYA DÜŞÜK: Batarya gerilimi düşük. Eve dönüş (RTH) başlatıldı.",
+            "Batarya gerilimi düşük seviyeye indi; araç kalkış noktasına dönüyor.",
+            "UYARI: Batarya düşük. Düşük batarya güvenlik modu devrede, araç geri dönüyor.",
+            "Düşük batarya uyarısı: görev yarıda kesilerek dönüş başlatıldı.",
+        ),
     ),
     Event(
         code="BAT_CRIT",
@@ -113,6 +129,12 @@ EVENTS: tuple[Event, ...] = (
             "Batarya gerilimi {BAT_VOLT}V ile kritik eşiğin altında; acil iniş devreye alındı.",
             "KRİTİK: Batarya {BAT_VOLT}V. Görev iptal edildi, araç hemen iniyor.",
         ),
+        no_value_templates=(
+            "BATARYA KRİTİK: Gerilim kritik seviyeye düştü. Sistem acil iniş protokolünü başlattı.",
+            "Kritik batarya seviyesi: araç bulunduğu yere acil iniş yapıyor.",
+            "Batarya gerilimi kritik eşiğin altında; acil iniş devreye alındı.",
+            "KRİTİK: Batarya bitmek üzere. Görev iptal edildi, araç hemen iniyor.",
+        ),
     ),
     Event(
         code="CURR_HIGH",
@@ -123,6 +145,12 @@ EVENTS: tuple[Event, ...] = (
             "Akım tüketimi {CURR}A ile normalin üzerinde; motorlar zorlanıyor olabilir.",
             "UYARI: Akım {CURR}A. Batarya hızlı tükenebilir.",
             "Güç hattında {CURR}A yüksek akım ölçüldü, yük azaltılmalı.",
+        ),
+        no_value_templates=(
+            "YÜKSEK AKIM: Çekilen akım çok yüksek. Güç sistemi aşırı yük altında.",
+            "Akım tüketimi normalin üzerinde; motorlar zorlanıyor olabilir.",
+            "UYARI: Akım yüksek. Batarya hızlı tükenebilir.",
+            "Güç hattında yüksek akım ölçüldü, yük azaltılmalı.",
         ),
     ),
     # ---------------- Thermal ----------------
@@ -136,6 +164,12 @@ EVENTS: tuple[Event, ...] = (
             "KRİTİK: İşlemci sıcaklığı {TEMP_CPU}°C. Termal koruma devrede.",
             "Aşırı ısınma tespit edildi: işlemci {TEMP_CPU}°C seviyesinde.",
         ),
+        no_value_templates=(
+            "ISI ALARMI: İşlemci sıcaklığı çok yüksek. Soğutma fanları tam güce alındı.",
+            "İşlemci aşırı ısındı; performans düşürülerek soğutma başlatıldı.",
+            "KRİTİK: İşlemci aşırı sıcak. Termal koruma devrede.",
+            "Aşırı ısınma tespit edildi: işlemci sıcaklığı sınırın üzerinde.",
+        ),
     ),
     Event(
         code="MOT_TEMP",
@@ -146,6 +180,12 @@ EVENTS: tuple[Event, ...] = (
             "Motor {TEMP_MOT}°C ile güvenli sıcaklığın üzerinde çalışıyor.",
             "UYARI: Motor sıcaklığı {TEMP_MOT}°C. Soğuması için yük azaltılmalı.",
             "Motor sargılarında {TEMP_MOT}°C sıcaklık ölçüldü, aşırı ısınma riski var.",
+        ),
+        no_value_templates=(
+            "MOTOR ISINMASI: Motor sıcaklığı çok yüksek. Gaz komutu sınırlandırıldı.",
+            "Motor güvenli sıcaklığın üzerinde çalışıyor.",
+            "UYARI: Motor aşırı ısındı. Soğuması için yük azaltılmalı.",
+            "Motor sargılarında aşırı ısınma riski var.",
         ),
     ),
     # ---------------- Navigation ----------------
@@ -160,6 +200,12 @@ EVENTS: tuple[Event, ...] = (
             "KRİTİK: GPS sinyali kayboldu, uydu sayısı {GPS_SAT}. Araç konum tutamıyor.",
             "Uydu sayısı {GPS_SAT} seviyesine düştü, GPS konumu kullanılamıyor.",
         ),
+        no_value_templates=(
+            "GPS KAYBI: Konum kilidi kayboldu, GPS güvenlik modu devrede.",
+            "Yeterli uyduya kilitlenilemedi; konum bilgisi güvenilir değil.",
+            "KRİTİK: GPS sinyali kayboldu. Araç konum tutamıyor.",
+            "GPS konumu kullanılamıyor, uydu bağlantısı kesildi.",
+        ),
     ),
     Event(
         code="GPS_WEAK",
@@ -170,6 +216,12 @@ EVENTS: tuple[Event, ...] = (
             "GPS hassasiyeti azaldı (HDOP {HDOP}); konum hatası artabilir.",
             "UYARI: HDOP {HDOP}. Hassas manevralardan kaçınılmalı.",
             "Yatay konum doğruluğu zayıf, HDOP {HDOP} olarak ölçüldü.",
+        ),
+        no_value_templates=(
+            "ZAYIF GPS: Konum doğruluğu düştü.",
+            "GPS hassasiyeti azaldı; konum hatası artabilir.",
+            "UYARI: GPS zayıf. Hassas manevralardan kaçınılmalı.",
+            "Yatay konum doğruluğu zayıf.",
         ),
     ),
     Event(
@@ -182,6 +234,12 @@ EVENTS: tuple[Event, ...] = (
             "KRİTİK: EKF varyansı {EKF_VAR}. EKF güvenlik modu devrede, araç iniyor.",
             "Konum ve hız tahmininde yüksek belirsizlik ({EKF_VAR}) tespit edildi, araç inişe geçti.",
         ),
+        no_value_templates=(
+            "EKF HATASI: Kestirim varyansı eşiğin üzerinde. Araç iniş moduna geçti.",
+            "Navigasyon filtresi (EKF) güvenilmez; konum tahmini bozulduğu için iniş başlatıldı.",
+            "KRİTİK: EKF varyansı yüksek. EKF güvenlik modu devrede, araç iniyor.",
+            "Konum ve hız tahmininde yüksek belirsizlik tespit edildi, araç inişe geçti.",
+        ),
     ),
     Event(
         code="COMPASS_ERR",
@@ -192,6 +250,12 @@ EVENTS: tuple[Event, ...] = (
             "İki pusula {MAG_DIFF}° farklı yön gösteriyor; manyetik parazit olabilir.",
             "UYARI: Pusula tutarsızlığı {MAG_DIFF}°. Pusula kalibrasyonu gerekebilir.",
             "Pusula ölçümleri birbirini tutmuyor, aradaki fark {MAG_DIFF}°.",
+        ),
+        no_value_templates=(
+            "PUSULA HATASI: Pusulalar farklı yön gösteriyor. Yön bilgisi güvenilir değil.",
+            "İki pusula birbirinden farklı yön gösteriyor; manyetik parazit olabilir.",
+            "UYARI: Pusula tutarsızlığı. Pusula kalibrasyonu gerekebilir.",
+            "Pusula ölçümleri birbirini tutmuyor.",
         ),
     ),
     # ---------------- Flight ----------------
@@ -205,6 +269,12 @@ EVENTS: tuple[Event, ...] = (
             "UYARI: İrtifa {ALT}m. Tırmanış önerilir.",
             "İrtifa {ALT}m seviyesine düştü, araziye çarpma riski var.",
         ),
+        no_value_templates=(
+            "ALÇAK İRTİFA UYARISI: Araç kritik irtifa eşiğinin altında seyrediyor.",
+            "Araç güvenli uçuş yüksekliğinin altına indi.",
+            "UYARI: İrtifa düşük. Tırmanış önerilir.",
+            "İrtifa çok düştü, araziye çarpma riski var.",
+        ),
     ),
     Event(
         code="ALT_HIGH",
@@ -216,6 +286,12 @@ EVENTS: tuple[Event, ...] = (
             "UYARI: İrtifa {ALT}m. Coğrafi sınır (geofence) tavanı aşıldı.",
             "Azami irtifa ihlali: araç {ALT}m yükseklikte.",
         ),
+        no_value_templates=(
+            "İRTİFA TAVANI AŞILDI: Araç izin verilen azami yüksekliğin üzerinde.",
+            "Araç irtifa sınırını geçti; alçalma başlatılmalı.",
+            "UYARI: İrtifa çok yüksek. Coğrafi sınır (geofence) tavanı aşıldı.",
+            "Azami irtifa ihlali: araç izin verilenden yüksekte.",
+        ),
     ),
     Event(
         code="SPD_HIGH",
@@ -226,6 +302,12 @@ EVENTS: tuple[Event, ...] = (
             "Araç {SPEED}m/s ile azami hızın üzerinde seyrediyor.",
             "UYARI: Hız {SPEED}m/s. Gaz azaltılmalı.",
             "Hız sınırı aşıldı, ölçülen hız {SPEED}m/s.",
+        ),
+        no_value_templates=(
+            "AŞIRI HIZ: Hava hızı çok yüksek. Yapısal sınırlara yaklaşılıyor.",
+            "Araç azami hızın üzerinde seyrediyor.",
+            "UYARI: Hız çok yüksek. Gaz azaltılmalı.",
+            "Hız sınırı aşıldı.",
         ),
     ),
     # ---------------- Propulsion ----------------
@@ -239,6 +321,12 @@ EVENTS: tuple[Event, ...] = (
             "KRİTİK: Motor devri {RPM} RPM. Acil iniş gerekebilir.",
             "Motor durması tespit edildi, devir {RPM} RPM.",
         ),
+        no_value_templates=(
+            "MOTOR ARIZASI: Motor devri çok düştü. Motor blokajı şüphesi mevcut.",
+            "Motor neredeyse durdu; itki kaybı yaşanıyor.",
+            "KRİTİK: Motor durdu. Acil iniş gerekebilir.",
+            "Motor durması tespit edildi.",
+        ),
     ),
     Event(
         code="VIBE_HIGH",
@@ -249,6 +337,12 @@ EVENTS: tuple[Event, ...] = (
             "Gövdede {VIBE}m/s² titreşim ölçüldü; pervane dengesizliği olabilir.",
             "UYARI: Titreşim {VIBE}m/s². Pervane ve motor bağlantıları kontrol edilmeli.",
             "Titreşim {VIBE}m/s² ile güvenli sınırın üzerinde.",
+        ),
+        no_value_templates=(
+            "YÜKSEK TİTREŞİM: Titreşim seviyesi çok yüksek. Sensör ölçümleri bozulabilir.",
+            "Gövdede yüksek titreşim ölçüldü; pervane dengesizliği olabilir.",
+            "UYARI: Titreşim yüksek. Pervane ve motor bağlantıları kontrol edilmeli.",
+            "Titreşim güvenli sınırın üzerinde.",
         ),
     ),
     # ---------------- Communication ----------------
@@ -262,6 +356,12 @@ EVENTS: tuple[Event, ...] = (
             "KRİTİK: Bağlantı kaybı, RSSI {RSSI}dBm. Araç otonom moda geçti.",
             "Yer istasyonu ile haberleşme kesildi, sinyal gücü {RSSI}dBm.",
         ),
+        no_value_templates=(
+            "SİNYAL KESİNTİSİ: Yer istasyonu bağlantısı koptu, otonom seyir devrede.",
+            "Sinyal gücü çok düştü; yer istasyonu ile iletişim kesildi.",
+            "KRİTİK: Bağlantı kaybı. Araç otonom moda geçti.",
+            "Yer istasyonu ile haberleşme kesildi.",
+        ),
     ),
     Event(
         code="LINK_DEGR",
@@ -272,6 +372,12 @@ EVENTS: tuple[Event, ...] = (
             "Veri bağlantısında %{PKT_LOSS} paket kaybı var; komutlar gecikebilir.",
             "UYARI: Paket kaybı %{PKT_LOSS}. Bağlantı kalitesi düşüyor.",
             "Haberleşme kalitesi azaldı, kayıp paket oranı %{PKT_LOSS}.",
+        ),
+        no_value_templates=(
+            "BAĞLANTI ZAYIF: Paket kaybı var. Telemetri verisi gecikmeli gelebilir.",
+            "Veri bağlantısında paket kaybı var; komutlar gecikebilir.",
+            "UYARI: Paket kaybı yüksek. Bağlantı kalitesi düşüyor.",
+            "Haberleşme kalitesi azaldı, paketler kayboluyor.",
         ),
     ),
     # ---------------- Environment ----------------
@@ -284,6 +390,12 @@ EVENTS: tuple[Event, ...] = (
             "Ölçülen rüzgar {WIND}m/s; uçuş kararlılığı etkileniyor.",
             "UYARI: Rüzgar {WIND}m/s. Enerji tüketimi artacak.",
             "Rüzgar hızı {WIND}m/s ile güvenli uçuş sınırına yaklaştı.",
+        ),
+        no_value_templates=(
+            "KUVVETLİ RÜZGAR: Rüzgar çok kuvvetli. Araç rotasından sapabilir.",
+            "Kuvvetli rüzgar ölçüldü; uçuş kararlılığı etkileniyor.",
+            "UYARI: Rüzgar kuvvetli. Enerji tüketimi artacak.",
+            "Rüzgar hızı güvenli uçuş sınırına yaklaştı.",
         ),
     ),
     # ---------------- Normal ----------------
@@ -324,13 +436,23 @@ def _overlaps(a: Field, b: Field) -> bool:
 
 def validate_events() -> None:
     """Raise ValueError if a template uses wrong placeholders or extra digits,
-    or if two ranges of the same field overlap."""
+    if two ranges of the same field overlap, or if a template without values is
+    missing, has a number or is part of another template."""
     import string
 
+    all_templates = [t for event in EVENTS for t in event.templates + event.no_value_templates]
+    if len(set(all_templates)) != len(all_templates):
+        raise ValueError("duplicate template")
     for event in EVENTS:
         expected = {field.name for field in event.fields}
-        if len(set(event.templates)) != len(event.templates):
-            raise ValueError(f"{event.code}: duplicate template")
+        if (event.severity != INFO) != bool(event.no_value_templates):
+            raise ValueError(f"{event.code}: faults and warnings, and only they, need templates without values")
+        for template in event.no_value_templates:
+            if "{" in template or any(char in "0123456789" for char in template):
+                raise ValueError(f"{event.code}: a template without values contains a value or a digit")
+            # the evaluation finds the events of an output by searching for their templates
+            if any(template in other for other in all_templates if other != template):
+                raise ValueError(f"{event.code}: {template!r} is part of another template")
         for template in event.templates:
             # Formatter().parse yields (literal_text, field_name, format_spec, conversion)
             parts = list(string.Formatter().parse(template))
@@ -357,5 +479,6 @@ def validate_events() -> None:
 
 if __name__ == "__main__":
     validate_events()
-    print(f"{len(EVENTS)} events, {sum(len(e.templates) for e in EVENTS)} templates, "
+    print(f"{len(EVENTS)} events, {sum(len(e.templates) for e in EVENTS)} templates with values, "
+          f"{sum(len(e.no_value_templates) for e in EVENTS)} without values, "
           f"{len(NORMAL_FIELDS)} sensor fields: all checks passed.")
