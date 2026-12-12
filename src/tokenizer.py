@@ -1,17 +1,20 @@
 """BPE tokenizer trained on the training split.
 
 Digits are never merged, so the model copies numbers digit by digit. Spaces are
-part of the tokens, so decode(encode(text)) gives the same text back.
+part of the tokens, so decode(encode(text)) gives the same text back. Each log is
+also seen in two random formats (augment.py), as in training.
 
 Run: python -m src.tokenizer
 """
 
 import argparse
 import json
+import random
 import re
 from collections import Counter
 from pathlib import Path
 
+from src.augment import restyle
 from src.data_io import read_jsonl, write_json
 
 PAD, UNK, LOG, SEP, END = range(5)
@@ -103,10 +106,13 @@ def main():
     parser.add_argument("--out", type=Path, default=Path("checkpoints/tokenizer.json"))
     parser.add_argument("--vocab-size", type=int, default=4000, help="upper limit")
     parser.add_argument("--min-frequency", type=int, default=100, help="stop when no pair is this frequent")
+    parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
     records = read_jsonl(args.train)
-    texts = [text for record in records for text in (record["log"], record["target"])]
+    rng = random.Random(f"tokenizer-{args.seed}")
+    texts = [text for record in records
+             for text in (record["log"], restyle(record, rng), restyle(record, rng), record["target"])]
     tokenizer = BPETokenizer.train(texts, args.vocab_size, args.min_frequency)
     tokenizer.save(args.out)
 

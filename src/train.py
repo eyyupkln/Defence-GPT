@@ -1,5 +1,8 @@
 """Train the model on the training split and keep the epoch with the lowest validation loss.
 
+Every epoch writes the training logs in new random formats (augment.py); the
+validation logs keep their own formats.
+
 Run: python -m src.train
 """
 
@@ -38,8 +41,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, default=Path("config.yaml"))
     parser.add_argument("--data-dir", type=Path, default=Path("data/processed"))
-    parser.add_argument("--checkpoint-dir", type=Path, default=Path("checkpoints"))
+    parser.add_argument("--tokenizer", type=Path, default=Path("checkpoints/tokenizer.json"))
+    parser.add_argument("--checkpoint-dir", type=Path, default=Path("checkpoints"), help="gets model.pt and tokenizer.json")
     parser.add_argument("--log", type=Path, default=Path("results/training_log.json"))
+    parser.add_argument("--no-augment", action="store_true", help="keep the logs as they are (for comparison)")
     args = parser.parse_args()
 
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
@@ -47,7 +52,8 @@ def main():
     torch.manual_seed(config["seed"])
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    tokenizer = BPETokenizer.load(args.checkpoint_dir / "tokenizer.json")
+    tokenizer = BPETokenizer.load(args.tokenizer)
+    tokenizer.save(args.checkpoint_dir / "tokenizer.json")  # the folder then holds all the model needs
     loaders = {}
     for name in ("train", "val"):
         dataset = LogDataset(read_jsonl(args.data_dir / f"{name}.jsonl"), tokenizer, config["block_size"])
@@ -65,6 +71,9 @@ def main():
     history, best = [], float("inf")
     start = time.time()
     for epoch in range(1, config["epochs"] + 1):
+        too_long = 0  # restyled logs that did not fit in block_size and kept their format
+        if not args.no_augment:
+            too_long = loaders["train"].dataset.restyle(random.Random(f"augment-{config['seed']}-{epoch}"))
         running = 0.0
         for ids, labels in loaders["train"]:
             _, loss = model(ids.to(device), labels.to(device))
@@ -77,7 +86,8 @@ def main():
         train_loss = running / len(loaders["train"])
         val_loss = validation_loss(model, loaders["val"], device)
         minutes = (time.time() - start) / 60
-        history.append({"epoch": epoch, "train_loss": round(train_loss, 4), "val_loss": round(val_loss, 4)})
+        history.append({"epoch": epoch, "train_loss": round(train_loss, 4), "val_loss": round(val_loss, 4),
+                        "too_long": too_long})
         print(f"epoch {epoch}: train {train_loss:.4f}, val {val_loss:.4f}, {minutes:.1f} min", flush=True)
         if val_loss < best:
             best = val_loss
@@ -88,6 +98,7 @@ def main():
         "parameters": parameters,
         "minutes": round((time.time() - start) / 60, 1),
         "config": config,
+        "augment": not args.no_augment,
         "best_epoch": min(history, key=lambda h: h["val_loss"])["epoch"],
         "history": history,
     }, args.log)
