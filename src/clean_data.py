@@ -50,25 +50,26 @@ def template_pattern(template: str) -> str:
     return pattern
 
 
-TEMPLATE_PATTERNS = {event.code: [template_pattern(t) for t in event.templates] for event in EVENTS}
-_ALL_PATTERNS = [p for patterns in TEMPLATE_PATTERNS.values() for p in patterns]
+_ALL_PATTERNS = [template_pattern(t) for event in EVENTS for t in event.templates + event.no_value_templates]
 if len(set(_ALL_PATTERNS)) != len(_ALL_PATTERNS):
     raise RuntimeError("two templates are equal after folding")
 
 
 @lru_cache(maxsize=None)
-def combined_pattern(key: tuple[tuple[str, int], ...]) -> re.Pattern:
-    return re.compile(" ".join(TEMPLATE_PATTERNS[code][template_id] for code, template_id in key))
+def combined_pattern(templates: tuple[str, ...]) -> re.Pattern:
+    return re.compile(" ".join(template_pattern(template) for template in templates))
 
 
 def match_target(target: str, orders: list[list[Event]], values: dict[str, str]):
     """Return (events, template ids) if the target is made of the approved sentences
-    of these events with exactly the log's numbers, otherwise None."""
+    of these events with exactly the log's numbers, otherwise None. An event whose
+    value is not in the log must use a sentence without numbers."""
     folded = fold(target)
     for events in orders:
-        for template_ids in product(*(range(len(event.templates)) for event in events)):
-            key = tuple((event.code, template_id) for event, template_id in zip(events, template_ids))
-            match = combined_pattern(key).fullmatch(folded)
+        options = [event.templates_for(values) for event in events]
+        for template_ids in product(*(range(len(templates)) for templates in options)):
+            chosen = tuple(templates[i] for templates, i in zip(options, template_ids))
+            match = combined_pattern(chosen).fullmatch(folded)
             if match and all(number == values[name] for name, number in match.groupdict().items()):
                 return events, list(template_ids)
     return None
@@ -76,7 +77,7 @@ def match_target(target: str, orders: list[list[Event]], values: dict[str, str])
 
 def render_target(events: list[Event], template_ids: list[int], values: dict[str, str]) -> str:
     return " ".join(
-        event.templates[template_id].format(**{field.name: values[field.name] for field in event.fields})
+        event.templates_for(values)[template_id].format(**values)
         for event, template_id in zip(events, template_ids)
     )
 
@@ -139,9 +140,13 @@ def step_values(work: dict) -> str | None:
             return "implausible value"
         if state != "normal":
             found.append(state)
+    # a tagged fault whose value is not in the line, e.g. "[GPS_LOST] | TS:14:45:22"
+    for code in parsed.codes:
+        event = EVENTS_BY_CODE[code]
+        if event.severity != INFO and not event.has_values(parsed.fields):
+            found.append(event)
     if not found:
-        full_status = all(field.name in parsed.fields for field in SYS_OK.fields)
-        found = [SYS_OK if full_status else VALUES_OK]
+        found = [SYS_OK if SYS_OK.has_values(parsed.fields) else VALUES_OK]
     if len(found) > 2:
         return "more than two events"
     if parsed.codes:

@@ -89,7 +89,7 @@ UNIT_SPELLINGS = {
 UNIT_BY_SPELLING = {spelling: unit for unit, spellings in UNIT_SPELLINGS.items() for spelling in spellings}
 
 NUMBER = r"-?\d+(?:\.\d+)?"
-BRACKET_TAG = re.compile(r"\[([A-Za-z_|]+)\] ")
+BRACKET_TAG = re.compile(r"\[([A-Za-z_|]+)\](?: |$)")  # followed by the fields or by nothing
 BRACKET_FIELD = re.compile(rf"({NAME.pattern})=({NUMBER})(\S*)")
 KV_FIELD = re.compile(rf"({NAME.pattern}): ({NUMBER})(?: (\S+))?")
 ADDR = re.compile(r"0x[0-9A-Fa-f]{6}")
@@ -124,8 +124,8 @@ def _fields(triples) -> tuple[dict[str, str], dict[str, str]]:
         values[name], units[name] = value, unit
     takes_unit = [name for name in values if name not in NORMAL_BY_NAME or NORMAL_BY_NAME[name].unit]
     written = [name for name in takes_unit if units[name]]
-    if not values or 0 < len(written) < len(takes_unit):
-        raise ValueError("no fields, or units on only some values")
+    if 0 < len(written) < len(takes_unit):
+        raise ValueError("units on only some values")
     return values, units
 
 
@@ -150,7 +150,7 @@ def _parse_bracket(line: str) -> ParsedLog:
     tag = BRACKET_TAG.match(head)
     if tag:
         codes, head = _codes(tag.group(1).split("|")), head[tag.end():]
-    matches = [BRACKET_FIELD.fullmatch(token) for token in head.split(" ")]
+    matches = [BRACKET_FIELD.fullmatch(token) for token in head.split(" ")] if head else []
     if not all(matches):
         raise ValueError("unreadable field")
     values, units = _fields(m.groups() for m in matches)
@@ -164,13 +164,14 @@ def _parse_kv(line: str) -> ParsedLog:
     codes = []
     if ":" not in segments[0]:  # the first segment is the tag
         codes, segments = _codes(segments[0].split("+")), segments[1:]
-    if not segments:
-        raise ValueError("no fields")
-    matches = [KV_FIELD.fullmatch(item) for item in segments[0].split(", ")]
-    if not all(matches):
-        raise ValueError("unreadable field")
-    values, units = _fields((m.group(1), m.group(2), m.group(3) or "") for m in matches)
-    addr, ts = _meta(segments[1:], ": ")
+    values, units = {}, {}
+    if segments and not segments[0].lower().startswith(("addr:", "ts:")):  # the fields
+        matches = [KV_FIELD.fullmatch(item) for item in segments[0].split(", ")]
+        if not all(matches):
+            raise ValueError("unreadable field")
+        values, units = _fields((m.group(1), m.group(2), m.group(3) or "") for m in matches)
+        segments = segments[1:]
+    addr, ts = _meta(segments, ": ")
     return ParsedLog("kv", codes, values, units, addr, ts)
 
 
@@ -200,13 +201,15 @@ def parse_log(line: str) -> ParsedLog | None:
     vary, everything else is strict. Known and unknown names mixed -> None."""
     if line.startswith("{"):
         parser = _parse_json
-    elif "=" in line:
+    elif line.startswith("[") or "=" in line:
         parser = _parse_bracket
     else:
         parser = _parse_kv
     try:
         parsed = parser(line)
     except ValueError:  # json.JSONDecodeError is a ValueError too
+        return None
+    if not parsed.codes and not parsed.fields:
         return None
     names = [*parsed.codes, *parsed.fields]
     if all(code in EVENTS_BY_CODE for code in parsed.codes) and all(name in NORMAL_BY_NAME for name in parsed.fields):

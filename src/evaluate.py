@@ -1,11 +1,12 @@
 """Evaluate the model and two rule-based systems on the test split.
 
 Every event has four valid explanations, so an output is compared with all valid
-references. Metrics (all 0-1, higher is better):
-  exact_match     the output is one of the valid references
-  event_accuracy  the output describes exactly the right events
-  value_accuracy  the output contains exactly the right numbers
-  bleu, chrf      similarity to the references
+references. Metrics (all 0-1):
+  exact_match       the output is one of the valid references
+  event_accuracy    the output describes exactly the right events
+  value_accuracy    the output contains exactly the right numbers
+  bleu, chrf        similarity to the references
+  invented_numbers  the output has a number that is not a value in the log (lower is better)
 
 Run: python -m src.evaluate
 """
@@ -30,7 +31,8 @@ from src.tokenizer import BPETokenizer
 NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
 # {FIELD} in a template becomes "any number"
 EVENT_PATTERNS = {
-    event.code: [re.compile(re.sub(r"\\\{\w+\\\}", lambda _: NUMBER.pattern, re.escape(t))) for t in event.templates]
+    event.code: [re.compile(re.sub(r"\\\{\w+\\\}", lambda _: NUMBER.pattern, re.escape(t)))
+                 for t in event.templates + event.no_value_templates]
     for event in EVENTS
 }
 
@@ -72,7 +74,7 @@ def references(record: dict) -> list[str]:
                   == sorted(SEVERITY_RANK[EVENTS_BY_CODE[c].severity] for c in order)]
     return [" ".join(t.format(**record["values"]) for t in templates)
             for order in orders
-            for templates in product(*(EVENTS_BY_CODE[code].templates for code in order))]
+            for templates in product(*(EVENTS_BY_CODE[code].templates_for(record["values"]) for code in order))]
 
 
 def described_events(output: str) -> list[str]:
@@ -84,11 +86,13 @@ def described_events(output: str) -> list[str]:
 def score(record: dict, output: str) -> dict:
     refs = references(record)
     exact = output in refs
+    log_values = {*record["values"].values(), *record["context"].values()}
     return {
         "exact_match": exact,
         "event_accuracy": described_events(output) == sorted(record["events"]),
         "value_accuracy": Counter(NUMBER.findall(output)) == Counter(record["values"].values()),
         "chrf": 1.0 if exact else max(sentence_chrf(ref, output) for ref in refs) if output else 0.0,
+        "invented_numbers": any(number not in log_values for number in NUMBER.findall(output)),
     }
 
 
@@ -107,6 +111,8 @@ def summarize(records: list[dict], outputs: list[str], scores: list[dict]) -> di
         "without event code": lambda i: known[i] and not records[i]["tagged"],
         "one event": lambda i: known[i] and len(records[i]["events"]) == 1,
         "two events": lambda i: len(records[i]["events"]) == 2,
+        "event without value": lambda i: known[i] and not all(
+            EVENTS_BY_CODE[code].has_values(records[i]["values"]) for code in records[i]["events"]),
         "only normal values": lambda i: records[i]["events"] in (["SYS_OK"], ["VALUES_OK"]),
         "unknown input": lambda i: not known[i],
         **{f"{s} syntax": lambda i, s=s: known[i] and records[i]["syntax"] == s for s in ("bracket", "kv", "json")},

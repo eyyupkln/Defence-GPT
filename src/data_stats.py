@@ -16,7 +16,7 @@ matplotlib.use("Agg")  # save images without opening a window
 import matplotlib.pyplot as plt  # noqa: E402
 
 from src.data_io import read_jsonl, write_json, write_jsonl  # noqa: E402
-from src.events import EVENTS, UNKNOWN_CODE  # noqa: E402
+from src.events import EVENTS, EVENTS_BY_CODE, UNKNOWN_CODE  # noqa: E402
 
 SPLITS = ("train", "val", "test")
 SAMPLE_SIZE = 50
@@ -32,6 +32,12 @@ def describe(values: list[int]) -> dict:
         "p95": ordered[int(0.95 * (len(ordered) - 1))],
         "max": ordered[-1],
     }
+
+
+def without_value(record: dict) -> bool:
+    """The log names an event but does not give its value."""
+    return any(code in EVENTS_BY_CODE and not EVENTS_BY_CODE[code].has_values(record["values"])
+               for code in record["events"])
 
 
 def style(ax, grid_axis: str) -> None:
@@ -100,6 +106,7 @@ def main():
         "syntax_per_split": {name: Counter(r["syntax"] for r in splits[name]) for name in SPLITS},
         "two_event_records_per_split": {name: sum(len(r["events"]) == 2 for r in splits[name]) for name in SPLITS},
         "untagged_per_split": {name: sum(not r["tagged"] for r in splits[name]) for name in SPLITS},
+        "without_value_per_split": {name: sum(without_value(r) for r in splits[name]) for name in SPLITS},
         "length_characters": {
             "log": describe([len(r["log"]) for r in prepared]),
             "target": describe([len(r["target"]) for r in prepared]),

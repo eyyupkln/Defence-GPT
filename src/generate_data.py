@@ -31,6 +31,7 @@ KIND_WEIGHTS = {"single": 0.52, "compound": 0.20, "normal": 0.13, "partial": 0.1
 SYNTAX_WEIGHTS = {"bracket": 0.50, "kv": 0.25, "json": 0.25}
 UNTAGGED_RATE = 0.40          # no event code: the event must be inferred from the values
 PARTIAL_UNTAGGED_RATE = 0.70  # healthy values are usually written without a code
+NO_VALUE_RATE = 0.20          # a tagged fault written without its value: "[GPS_LOST] | TS:14:45:22"
 CONTEXT_COUNT_WEIGHTS = {0: 0.30, 1: 0.30, 2: 0.25, 3: 0.15}  # extra normal fields per line
 PARTIAL_COUNT_WEIGHTS = {1: 0.40, 2: 0.30, 3: 0.20, 4: 0.10}  # fields of a "partial" line
 
@@ -84,14 +85,19 @@ def random_number(field: Field, rng: random.Random) -> str:
     return text
 
 
-def random_meta(rng: random.Random) -> tuple[str | None, str | None]:
-    """Random address and time stamp, sometimes left out."""
+def random_time(rng: random.Random) -> str:
+    return f"{rng.randrange(24):02d}:{rng.randrange(60):02d}:{rng.randrange(60):02d}"
+
+
+def random_meta(rng: random.Random, has_values: bool = True) -> tuple[str | None, str | None]:
+    """Random address and time stamp, sometimes left out. A line without values
+    keeps its time stamp; alone, "GPS_LOST" could not be told apart from a word."""
     if rng.random() < BARE_RATE:
-        return None, None
+        return None, (None if has_values else random_time(rng))
     addr = f"0x{rng.randrange(0x1000000):06X}"
-    ts = f"{rng.randrange(24):02d}:{rng.randrange(60):02d}:{rng.randrange(60):02d}"
+    ts = random_time(rng)
     return (None if rng.random() < MISSING_ADDR_RATE else addr,
-            None if rng.random() < MISSING_TS_RATE else ts)
+            None if has_values and rng.random() < MISSING_TS_RATE else ts)
 
 
 def choose_events(kind: str, rng: random.Random) -> list[Event]:
@@ -120,24 +126,24 @@ def choose_context(kind: str, used_names: set[str], rng: random.Random) -> list[
 
 def format_log(codes: list[str], items: list[tuple[str, str, str]], addr: str | None, ts: str | None,
                syntax: str, units: bool = True) -> str:
-    """items: (name, value, unit). Examples:
+    """items: (name, value, unit), may be empty if there are codes. Examples:
       bracket: [BAT_CRIT] BAT_VOLT=9.36V ALT=220m | ADDR:0x51CE97 | TS:14:45:22
       kv:      BAT_CRIT; BAT_VOLT: 9.36 V, ALT: 220 m; addr: 0x51CE97; ts: 14:45:22
       json:    {"event": "BAT_CRIT", "BAT_VOLT": 9.36, "ALT": 220, "addr": "0x51CE97", "ts": "14:45:22"}
     """
     if syntax == "bracket":
-        tag = f"[{'|'.join(codes)}] " if codes else ""
+        tag = f"[{'|'.join(codes)}]" if codes else ""
         fields = " ".join(f"{name}={value}{unit if units else ''}" for name, value, unit in items)
-        parts = [tag + fields]
+        parts = [" ".join(part for part in (tag, fields) if part)]
         if addr:
             parts.append(f"ADDR:{addr}")
         if ts:
             parts.append(f"TS:{ts}")
         return " | ".join(parts)
     if syntax == "kv":
-        tag = f"{'+'.join(codes)}; " if codes else ""
+        tag = "+".join(codes)
         fields = ", ".join(f"{name}: {value} {unit if units else ''}".rstrip() for name, value, unit in items)
-        parts = [tag + fields]
+        parts = [part for part in (tag, fields) if part]
         if addr:
             parts.append(f"addr: {addr}")
         if ts:
@@ -161,24 +167,27 @@ def format_log(codes: list[str], items: list[tuple[str, str, str]], addr: str | 
 def make_event_record(kind: str, rng: random.Random) -> tuple[dict, str]:
     """Returns the record and its line without address/time stamp (used to avoid repeats)."""
     events = choose_events(kind, rng)
-    event_fields = [field for event in events for field in event.fields]
+    tagged = rng.random() >= (PARTIAL_UNTAGGED_RATE if kind == "partial" else UNTAGGED_RATE)
+    # only the code tells about a fault written without its value
+    without_value = [tagged and event.severity != INFO and rng.random() < NO_VALUE_RATE for event in events]
+    event_fields = [field for event, skip in zip(events, without_value) if not skip for field in event.fields]
     values = {field.name: random_number(field, rng) for field in event_fields}
-    context_fields = choose_context(kind, set(values), rng)
+    used_names = {field.name for event in events for field in event.fields}
+    context_fields = choose_context(kind, used_names, rng)
     context = {field.name: random_number(field, rng) for field in context_fields}
 
     items = [(field.name, values[field.name], field.unit) for field in event_fields]
     items += [(field.name, context[field.name], field.unit) for field in context_fields]
     rng.shuffle(items)
 
-    tagged = rng.random() >= (PARTIAL_UNTAGGED_RATE if kind == "partial" else UNTAGGED_RATE)
     syntax = weighted_choice(SYNTAX_WEIGHTS, rng)
     units = rng.random() >= UNITLESS_RATE
     tag = [event.log_code or event.code for event in events] if tagged else []
-    addr, ts = random_meta(rng)
+    addr, ts = random_meta(rng, has_values=bool(items))
 
-    template_ids = [rng.randrange(len(event.templates)) for event in events]
+    template_ids = [rng.randrange(len(event.templates_for(values))) for event in events]
     target = " ".join(
-        event.templates[template_id].format(**{field.name: values[field.name] for field in event.fields})
+        event.templates_for(values)[template_id].format(**values)
         for event, template_id in zip(events, template_ids)
     )
     record = {
@@ -211,10 +220,12 @@ def make_unknown_record(rng: random.Random) -> tuple[dict, str]:
         fields = rng.sample(UNKNOWN_FIELDS, rng.randint(1, 3))
         items = [(field.name, random_number(field, rng), field.unit) for field in fields]
         tagged = rng.random() >= UNTAGGED_RATE
+        if tagged and rng.random() < NO_VALUE_RATE:  # an unknown code alone: "[FUEL_LOW] | TS:..."
+            items = []
         syntax = weighted_choice(SYNTAX_WEIGHTS, rng)
         units = rng.random() >= UNITLESS_RATE
         tag = [rng.choice(UNKNOWN_CODES)] if tagged else []
-        addr, ts = random_meta(rng)
+        addr, ts = random_meta(rng, has_values=bool(items))
         log = format_log(tag, items, addr, ts, syntax, units)
         content = format_log(tag, items, None, None, syntax, units)
     else:

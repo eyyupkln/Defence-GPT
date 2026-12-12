@@ -23,9 +23,9 @@ def code_lookup(log: str) -> str:
         return UNKNOWN_TARGET
     values = work["parsed"].fields
     events = [EVENTS_BY_CODE[code] for code in work["parsed"].codes]
-    if any(field.name not in values for event in events for field in event.fields):
-        return VALUES_OK.templates[0] if events == [SYS_OK] else UNKNOWN_TARGET
-    return render_target(events, [0] * len(events), values)
+    if events == [SYS_OK] and not SYS_OK.has_values(values):
+        events = [VALUES_OK]
+    return render_target(events, [0] * len(events), values)  # a fault without its value: no numbers
 
 
 def full_rules(log: str) -> str:
