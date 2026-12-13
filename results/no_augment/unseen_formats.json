@@ -1,0 +1,135 @@
+{
+  "records": 200,
+  "skipped_too_long": 0,
+  "formats": {
+    "original": {
+      "example": "[TEMP_HIGH|VIBE_HIGH] TEMP_CPU=84.1°C ALT=227.9m VIBE=43.0m/s/s",
+      "model": {
+        "exact_match": 1.0,
+        "event_accuracy": 1.0,
+        "value_accuracy": 1.0,
+        "invented_numbers": 0.0,
+        "unknown_output": 0.0
+      },
+      "full_rules": {
+        "exact_match": 1.0
+      }
+    },
+    "csv": {
+      "example": "14:45:22,TEMP_HIGH,VIBE_HIGH,TEMP_CPU,84.1,ALT,227.9,VIBE,43.0",
+      "model": {
+        "exact_match": 0.825,
+        "event_accuracy": 0.905,
+        "value_accuracy": 0.87,
+        "invented_numbers": 0.065,
+        "unknown_output": 0.0
+      },
+      "full_rules": {
+        "exact_match": 0.0
+      }
+    },
+    "spaces": {
+      "example": "14:45:22 TEMP_HIGH VIBE_HIGH TEMP_CPU 84.1 °C ALT 227.9 m VIBE 43.0 m/s/s",
+      "model": {
+        "exact_match": 0.82,
+        "event_accuracy": 0.895,
+        "value_accuracy": 0.885,
+        "invented_numbers": 0.045,
+        "unknown_output": 0.0
+      },
+      "full_rules": {
+        "exact_match": 0.0
+      }
+    },
+    "logfmt": {
+      "example": "time=14:45:22 level=info event=TEMP_HIGH event=VIBE_HIGH TEMP_CPU=84.1°C ALT=227.9m VIBE=43.0m/s/s",
+      "model": {
+        "exact_match": 0.71,
+        "event_accuracy": 0.775,
+        "value_accuracy": 0.845,
+        "invented_numbers": 0.07,
+        "unknown_output": 0.025
+      },
+      "full_rules": {
+        "exact_match": 0.0
+      }
+    },
+    "xml": {
+      "example": "<log event=\"TEMP_HIGH\" event=\"VIBE_HIGH\" TEMP_CPU=\"84.1\" ALT=\"227.9\" VIBE=\"43.0\"/>",
+      "model": {
+        "exact_match": 0.485,
+        "event_accuracy": 0.73,
+        "value_accuracy": 0.495,
+        "invented_numbers": 0.37,
+        "unknown_output": 0.005
+      },
+      "full_rules": {
+        "exact_match": 0.0
+      }
+    },
+    "arrow": {
+      "example": "<TEMP_HIGH> <VIBE_HIGH> TEMP_CPU -> 84.1°C / ALT -> 227.9m / VIBE -> 43.0m/s/s",
+      "model": {
+        "exact_match": 0.88,
+        "event_accuracy": 0.9,
+        "value_accuracy": 0.885,
+        "invented_numbers": 0.03,
+        "unknown_output": 0.0
+      },
+      "full_rules": {
+        "exact_match": 0.0
+      }
+    },
+    "syslog": {
+      "example": "Dec 04 14:45:22 uav0 TEMP_HIGH: VIBE_HIGH: TEMP_CPU is 84.1 °C, ALT is 227.9 m, VIBE is 43.0 m/s/s",
+      "model": {
+        "exact_match": 0.51,
+        "event_accuracy": 0.57,
+        "value_accuracy": 0.665,
+        "invented_numbers": 0.145,
+        "unknown_output": 0.095
+      },
+      "full_rules": {
+        "exact_match": 0.0
+      }
+    },
+    "long names": {
+      "example": "[TEMP_HIGH|VIBE_HIGH] cpu_temperature=84.1°C altitude=227.9m vibration=43.0m/s/s | TS:14:45:22",
+      "model": {
+        "exact_match": 0.145,
+        "event_accuracy": 0.535,
+        "value_accuracy": 0.22,
+        "invented_numbers": 0.02,
+        "unknown_output": 0.155
+      },
+      "full_rules": {
+        "exact_match": 0.0
+      }
+    },
+    "sentence": {
+      "example": "cpu temperature is 84.1 °C; altitude is 227.9 m; vibration is 43.0 m/s/s",
+      "model": {
+        "exact_match": 0.095,
+        "event_accuracy": 0.12,
+        "value_accuracy": 0.16,
+        "invented_numbers": 0.09,
+        "unknown_output": 0.26
+      },
+      "full_rules": {
+        "exact_match": 0.0
+      }
+    }
+  },
+  "mean_of_new_formats": {
+    "model": {
+      "exact_match": 0.5587,
+      "event_accuracy": 0.6788,
+      "value_accuracy": 0.6281,
+      "invented_numbers": 0.1044,
+      "unknown_output": 0.0675
+    },
+    "full_rules": {
+      "exact_match": 0.0
+    }
+  }
+}

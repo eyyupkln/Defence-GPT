@@ -1,7 +1,7 @@
 {
   "device": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
-  "parameters": 3897695,
-  "minutes": 8.0,
+  "parameters": 4331180,
+  "minutes": 13.5,
   "config": {
     "embedding_dim": 256,
     "num_heads": 4,
@@ -10,61 +10,102 @@
     "dropout": 0.1,
     "batch_size": 64,
     "learning_rate": 0.0003,
-    "epochs": 10,
+    "epochs": 15,
     "grad_clip": 1.0,
     "seed": 42
   },
-  "best_epoch": 10,
+  "augment": true,
+  "best_epoch": 15,
   "history": [
     {
       "epoch": 1,
-      "train_loss": 1.1725,
-      "val_loss": 0.2177
+      "train_loss": 1.343,
+      "val_loss": 0.4802,
+      "too_long": 0
     },
     {
       "epoch": 2,
-      "train_loss": 0.2014,
-      "val_loss": 0.1296
+      "train_loss": 0.3234,
+      "val_loss": 0.156,
+      "too_long": 0
     },
     {
       "epoch": 3,
-      "train_loss": 0.1436,
-      "val_loss": 0.1052
+      "train_loss": 0.1801,
+      "val_loss": 0.121,
+      "too_long": 0
     },
     {
       "epoch": 4,
-      "train_loss": 0.12,
-      "val_loss": 0.0986
+      "train_loss": 0.1403,
+      "val_loss": 0.1084,
+      "too_long": 0
     },
     {
       "epoch": 5,
-      "train_loss": 0.107,
-      "val_loss": 0.0929
+      "train_loss": 0.122,
+      "val_loss": 0.1003,
+      "too_long": 0
     },
     {
       "epoch": 6,
-      "train_loss": 0.0986,
-      "val_loss": 0.0905
+      "train_loss": 0.1114,
+      "val_loss": 0.0971,
+      "too_long": 0
     },
     {
       "epoch": 7,
-      "train_loss": 0.0926,
-      "val_loss": 0.0869
+      "train_loss": 0.1032,
+      "val_loss": 0.0935,
+      "too_long": 0
     },
     {
       "epoch": 8,
-      "train_loss": 0.088,
-      "val_loss": 0.0853
+      "train_loss": 0.0977,
+      "val_loss": 0.0906,
+      "too_long": 0
     },
     {
       "epoch": 9,
-      "train_loss": 0.0852,
-      "val_loss": 0.0849
+      "train_loss": 0.0937,
+      "val_loss": 0.0875,
+      "too_long": 0
     },
     {
       "epoch": 10,
-      "train_loss": 0.0839,
-      "val_loss": 0.0848
+      "train_loss": 0.0907,
+      "val_loss": 0.0861,
+      "too_long": 0
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.0877,
+      "val_loss": 0.0855,
+      "too_long": 0
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.0862,
+      "val_loss": 0.0854,
+      "too_long": 0
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.0846,
+      "val_loss": 0.0848,
+      "too_long": 0
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.0837,
+      "val_loss": 0.0846,
+      "too_long": 0
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.0832,
+      "val_loss": 0.0845,
+      "too_long": 0
     }
   ]
 }

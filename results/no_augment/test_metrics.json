@@ -1,0 +1,153 @@
+{
+  "records": 5268,
+  "model": {
+    "exact_match": 0.9916,
+    "event_accuracy": 0.9934,
+    "value_accuracy": 0.9916,
+    "chrf": 0.9969,
+    "invented_numbers": 0.0013,
+    "bleu": 0.9956,
+    "exact_match_by_group": {
+      "with event code": {
+        "records": 2840,
+        "exact_match": 0.9986
+      },
+      "without event code": {
+        "records": 2251,
+        "exact_match": 0.9822
+      },
+      "one event": {
+        "records": 3914,
+        "exact_match": 0.9974
+      },
+      "two events": {
+        "records": 1177,
+        "exact_match": 0.9711
+      },
+      "event without value": {
+        "records": 523,
+        "exact_match": 1.0
+      },
+      "only normal values": {
+        "records": 1409,
+        "exact_match": 0.9986
+      },
+      "unknown input": {
+        "records": 177,
+        "exact_match": 1.0
+      },
+      "bracket syntax": {
+        "records": 2504,
+        "exact_match": 0.992
+      },
+      "kv syntax": {
+        "records": 1328,
+        "exact_match": 0.9895
+      },
+      "json syntax": {
+        "records": 1259,
+        "exact_match": 0.9921
+      }
+    }
+  },
+  "code_lookup": {
+    "exact_match": 0.5727,
+    "event_accuracy": 0.5727,
+    "value_accuracy": 0.6551,
+    "chrf": 0.6072,
+    "invented_numbers": 0.0,
+    "bleu": 0.6621,
+    "exact_match_by_group": {
+      "with event code": {
+        "records": 2840,
+        "exact_match": 1.0
+      },
+      "without event code": {
+        "records": 2251,
+        "exact_match": 0.0
+      },
+      "one event": {
+        "records": 3914,
+        "exact_match": 0.5503
+      },
+      "two events": {
+        "records": 1177,
+        "exact_match": 0.5828
+      },
+      "event without value": {
+        "records": 523,
+        "exact_match": 1.0
+      },
+      "only normal values": {
+        "records": 1409,
+        "exact_match": 0.4698
+      },
+      "unknown input": {
+        "records": 177,
+        "exact_match": 1.0
+      },
+      "bracket syntax": {
+        "records": 2504,
+        "exact_match": 0.5591
+      },
+      "kv syntax": {
+        "records": 1328,
+        "exact_match": 0.555
+      },
+      "json syntax": {
+        "records": 1259,
+        "exact_match": 0.5584
+      }
+    }
+  },
+  "full_rules": {
+    "exact_match": 1.0,
+    "event_accuracy": 1.0,
+    "value_accuracy": 1.0,
+    "chrf": 1.0,
+    "invented_numbers": 0.0,
+    "bleu": 1.0,
+    "exact_match_by_group": {
+      "with event code": {
+        "records": 2840,
+        "exact_match": 1.0
+      },
+      "without event code": {
+        "records": 2251,
+        "exact_match": 1.0
+      },
+      "one event": {
+        "records": 3914,
+        "exact_match": 1.0
+      },
+      "two events": {
+        "records": 1177,
+        "exact_match": 1.0
+      },
+      "event without value": {
+        "records": 523,
+        "exact_match": 1.0
+      },
+      "only normal values": {
+        "records": 1409,
+        "exact_match": 1.0
+      },
+      "unknown input": {
+        "records": 177,
+        "exact_match": 1.0
+      },
+      "bracket syntax": {
+        "records": 2504,
+        "exact_match": 1.0
+      },
+      "kv syntax": {
+        "records": 1328,
+        "exact_match": 1.0
+      },
+      "json syntax": {
+        "records": 1259,
+        "exact_match": 1.0
+      }
+    }
+  }
+}
