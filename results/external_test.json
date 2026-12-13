@@ -1,0 +1,482 @@
+{
+  "records": {
+    "ardupilot": 232,
+    "new_formats": 50
+  },
+  "excluded": 39,
+  "too_long": [],
+  "sets": {
+    "ardupilot": {
+      "model": {
+        "known events": {
+          "records": 13,
+          "exact_match": 0.5385,
+          "event_accuracy": 0.6154,
+          "value_accuracy": 0.9231,
+          "invented_numbers": 0.0,
+          "unknown_output": 0.2308
+        },
+        "event without value": {
+          "records": 13,
+          "exact_match": 0.5385,
+          "event_accuracy": 0.6154,
+          "value_accuracy": 0.9231,
+          "invented_numbers": 0.0,
+          "unknown_output": 0.2308
+        },
+        "unknown": {
+          "records": 180,
+          "exact_match": 0.8056,
+          "event_accuracy": 0.8056,
+          "value_accuracy": 0.9611,
+          "invented_numbers": 0.0111,
+          "unknown_output": 0.8056
+        }
+      },
+      "code_lookup": {
+        "known events": {
+          "records": 13,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "event without value": {
+          "records": 13,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "unknown": {
+          "records": 180,
+          "exact_match": 1.0,
+          "event_accuracy": 1.0,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        }
+      },
+      "full_rules": {
+        "known events": {
+          "records": 13,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "event without value": {
+          "records": 13,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "unknown": {
+          "records": 180,
+          "exact_match": 1.0,
+          "event_accuracy": 1.0,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        }
+      }
+    },
+    "new_formats": {
+      "model": {
+        "known events": {
+          "records": 46,
+          "exact_match": 0.5652,
+          "event_accuracy": 0.6087,
+          "value_accuracy": 0.6739,
+          "invented_numbers": 0.0435,
+          "unknown_output": 0.1522
+        },
+        "event with value": {
+          "records": 34,
+          "exact_match": 0.5882,
+          "event_accuracy": 0.6471,
+          "value_accuracy": 0.6176,
+          "invented_numbers": 0.0588,
+          "unknown_output": 0.1176
+        },
+        "event without value": {
+          "records": 4,
+          "exact_match": 0.5,
+          "event_accuracy": 0.5,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 0.5
+        },
+        "format: influx": {
+          "records": 5,
+          "exact_match": 0.6,
+          "event_accuracy": 0.6,
+          "value_accuracy": 0.6,
+          "invented_numbers": 0.0,
+          "unknown_output": 0.2
+        },
+        "format: journald_json": {
+          "records": 5,
+          "exact_match": 0.2,
+          "event_accuracy": 0.2,
+          "value_accuracy": 0.4,
+          "invented_numbers": 0.2,
+          "unknown_output": 0.6
+        },
+        "format: mqtt": {
+          "records": 5,
+          "exact_match": 0.4,
+          "event_accuracy": 0.6,
+          "value_accuracy": 0.6,
+          "invented_numbers": 0.0,
+          "unknown_output": 0.2
+        },
+        "format: nested_json": {
+          "records": 5,
+          "exact_match": 0.6,
+          "event_accuracy": 0.6,
+          "value_accuracy": 0.6,
+          "invented_numbers": 0.2,
+          "unknown_output": 0.0
+        },
+        "format: operator_note": {
+          "records": 5,
+          "exact_match": 0.8,
+          "event_accuracy": 0.8,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 0.0
+        },
+        "format: pipe_table": {
+          "records": 5,
+          "exact_match": 1.0,
+          "event_accuracy": 1.0,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 0.2
+        },
+        "format: prometheus": {
+          "records": 5,
+          "exact_match": 0.2,
+          "event_accuracy": 0.4,
+          "value_accuracy": 0.2,
+          "invented_numbers": 0.0,
+          "unknown_output": 0.6
+        },
+        "format: python_logging": {
+          "records": 5,
+          "exact_match": 0.6,
+          "event_accuracy": 0.6,
+          "value_accuracy": 0.8,
+          "invented_numbers": 0.0,
+          "unknown_output": 0.2
+        },
+        "format: serilog": {
+          "records": 5,
+          "exact_match": 0.8,
+          "event_accuracy": 0.8,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 0.0
+        },
+        "format: turkish_note": {
+          "records": 5,
+          "exact_match": 0.6,
+          "event_accuracy": 0.6,
+          "value_accuracy": 0.8,
+          "invented_numbers": 0.0,
+          "unknown_output": 0.0
+        },
+        "only normal values": {
+          "records": 4,
+          "exact_match": 0.5,
+          "event_accuracy": 0.5,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 0.0
+        },
+        "two events": {
+          "records": 4,
+          "exact_match": 0.5,
+          "event_accuracy": 0.5,
+          "value_accuracy": 0.5,
+          "invented_numbers": 0.0,
+          "unknown_output": 0.25
+        },
+        "unknown": {
+          "records": 4,
+          "exact_match": 0.75,
+          "event_accuracy": 0.75,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 0.75
+        }
+      },
+      "code_lookup": {
+        "known events": {
+          "records": 46,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.1304,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "event with value": {
+          "records": 34,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "event without value": {
+          "records": 4,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: influx": {
+          "records": 5,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: journald_json": {
+          "records": 5,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.2,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: mqtt": {
+          "records": 5,
+          "exact_match": 0.2,
+          "event_accuracy": 0.2,
+          "value_accuracy": 0.4,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: nested_json": {
+          "records": 5,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: operator_note": {
+          "records": 5,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.2,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: pipe_table": {
+          "records": 5,
+          "exact_match": 0.2,
+          "event_accuracy": 0.2,
+          "value_accuracy": 0.2,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: prometheus": {
+          "records": 5,
+          "exact_match": 0.2,
+          "event_accuracy": 0.2,
+          "value_accuracy": 0.2,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: python_logging": {
+          "records": 5,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.2,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: serilog": {
+          "records": 5,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.2,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: turkish_note": {
+          "records": 5,
+          "exact_match": 0.2,
+          "event_accuracy": 0.2,
+          "value_accuracy": 0.4,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "only normal values": {
+          "records": 4,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.5,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "two events": {
+          "records": 4,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "unknown": {
+          "records": 4,
+          "exact_match": 1.0,
+          "event_accuracy": 1.0,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        }
+      },
+      "full_rules": {
+        "known events": {
+          "records": 46,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.1304,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "event with value": {
+          "records": 34,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "event without value": {
+          "records": 4,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: influx": {
+          "records": 5,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: journald_json": {
+          "records": 5,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.2,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: mqtt": {
+          "records": 5,
+          "exact_match": 0.2,
+          "event_accuracy": 0.2,
+          "value_accuracy": 0.4,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: nested_json": {
+          "records": 5,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: operator_note": {
+          "records": 5,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.2,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: pipe_table": {
+          "records": 5,
+          "exact_match": 0.2,
+          "event_accuracy": 0.2,
+          "value_accuracy": 0.2,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: prometheus": {
+          "records": 5,
+          "exact_match": 0.2,
+          "event_accuracy": 0.2,
+          "value_accuracy": 0.2,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: python_logging": {
+          "records": 5,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.2,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: serilog": {
+          "records": 5,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.2,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "format: turkish_note": {
+          "records": 5,
+          "exact_match": 0.2,
+          "event_accuracy": 0.2,
+          "value_accuracy": 0.4,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "only normal values": {
+          "records": 4,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.5,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "two events": {
+          "records": 4,
+          "exact_match": 0.0,
+          "event_accuracy": 0.0,
+          "value_accuracy": 0.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        },
+        "unknown": {
+          "records": 4,
+          "exact_match": 1.0,
+          "event_accuracy": 1.0,
+          "value_accuracy": 1.0,
+          "invented_numbers": 0.0,
+          "unknown_output": 1.0
+        }
+      }
+    }
+  }
+}
