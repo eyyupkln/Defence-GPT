@@ -1,0 +1,233 @@
+id,source,log,events,values,note
+ap001,prearm-all,3D Accel calibration needed,UNKNOWN,,
+ap002,prearm-all,Accels calibrated requires reboot,UNKNOWN,,
+ap003,prearm-all,Accels inconsistent,UNKNOWN,,
+ap004,prearm-all,ADSB out of memory,UNKNOWN,,
+ap005,prearm-all,Accels not healthy,UNKNOWN,,
+ap006,prearm-all,AHRS: not using configured AHRS type,UNKNOWN,,
+ap007,prearm-all,AHRS: waiting for home,UNKNOWN,,
+ap008,prearm-all,Airspeed: 1 not healthy,EXCLUDED,,another fault of a sensor in the event table
+ap009,prearm-all,AP_Relay not available,UNKNOWN,,
+ap010,prearm-all,Auxiliary authorisation refused,UNKNOWN,,
+ap011,prearm-all,Baro: not healthy,UNKNOWN,,
+ap012,prearm-all,Batch sampling requires reboot,UNKNOWN,,
+ap013,prearm-all,Battery below minimum arming capacity,EXCLUDED,,capacity (mAh); the battery events are defined by voltage
+ap014,prearm-all,Battery below minimum arming voltage,BAT_LOW,,Battery voltage is below BATT_ARM_VOLT
+ap015,prearm-all,Battery capacity failsafe critical >= low,UNKNOWN,,
+ap016,prearm-all,Battery critical capacity failsafe,EXCLUDED,,capacity (mAh); the battery events are defined by voltage
+ap017,prearm-all,Battery critical voltage failsafe,BAT_CRIT,,Battery voltage is below BATT_CRT_VOLT
+ap018,prearm-all,Battery low capacity failsafe,EXCLUDED,,capacity (mAh); the battery events are defined by voltage
+ap019,prearm-all,Battery low voltage failsafe,BAT_LOW,,Battery voltage is below BATT_LOW_VOLT
+ap020,prearm-all,Battery unhealthy,EXCLUDED,,the battery monitor sends no data
+ap021,prearm-all,Battery voltage failsafe critical >= low,UNKNOWN,,
+ap022,prearm-all,BendyRuler OA requires reboot,UNKNOWN,,
+ap023,prearm-all,Board (1v) out of range 4.3-5.8v,UNKNOWN,,
+ap024,prearm-all,BTN_PIN1=2 invalid,UNKNOWN,,
+ap025,prearm-all,"BTN_PIN1=2, set SERVO3_FUNCTION=-1",UNKNOWN,,
+ap026,prearm-all,Can’t check rally without position,EXCLUDED,,no position estimate: GPS loss or EKF failure
+ap027,prearm-all,Check EK3_SRC1_POSXY/VELXY/POSZ/VELZ/YAW,UNKNOWN,,
+ap028,prearm-all,Check fence,UNKNOWN,,
+ap029,prearm-all,Check mag field (xy diff:1>875),EXCLUDED,,"compass field strength, not two compasses that disagree"
+ap030,prearm-all,Check mag field (z diff:1>875),EXCLUDED,,"compass field strength, not two compasses that disagree"
+ap031,prearm-all,"Check mag field: 1, max 2, min 3",EXCLUDED,,"compass field strength, not two compasses that disagree"
+ap032,prearm-all,Chute has no channel,UNKNOWN,,
+ap033,prearm-all,Chute has no relay,UNKNOWN,,
+ap034,prearm-all,Chute is released,UNKNOWN,,
+ap035,prearm-all,Compass calibrated requires reboot,UNKNOWN,,
+ap036,prearm-all,Compass calibration running,UNKNOWN,,
+ap037,prearm-all,Compass not calibrated,EXCLUDED,,another fault of a sensor in the event table
+ap038,prearm-all,Compass 1 not healthy,EXCLUDED,,another fault of a sensor in the event table
+ap039,prearm-all,Compass offsets too high,EXCLUDED,,another fault of a sensor in the event table
+ap040,prearm-all,Compasses inconsistent,COMPASS_ERR,,Two compasses angles or field strength disagree
+ap041,prearm-all,CrashDump data detected,UNKNOWN,,
+ap042,prearm-all,Dijkstra OA requires reboot,UNKNOWN,,
+ap043,prearm-all,Disarm Switch on,UNKNOWN,,
+ap044,prearm-all,Downloading logs,UNKNOWN,,
+ap045,prearm-all,DroneCAN: Duplicate Node 1../2!,UNKNOWN,,
+ap046,prearm-all,DroneCAN: Failed to access storage!,UNKNOWN,,
+ap047,prearm-all,DroneCAN: Failed to add Node 1!,UNKNOWN,,
+ap048,prearm-all,DroneCAN: Node 1 unhealthy!,UNKNOWN,,
+ap049,prearm-all,Duplicate Aux Switch Options,UNKNOWN,,
+ap050,prearm-all,EK3 sources require 1,UNKNOWN,,
+ap051,prearm-all,EKF3 Roll/Pitch inconsistent by 1 degs,EXCLUDED,,another fault of a sensor in the event table
+ap052,prearm-all,EKF31 vel error 2,EXCLUDED,,another fault of a sensor in the event table
+ap053,prearm-all,EKF3 waiting for GPS config data,UNKNOWN,,
+ap054,prearm-all,EKF3 Yaw inconsistent by 1 degs,EXCLUDED,,another fault of a sensor in the event table
+ap055,prearm-all,Failed to open mission.stg,UNKNOWN,,
+ap056,prearm-all,Failed to create log directory /APM/LOGS : ENOMEM,UNKNOWN,,
+ap057,prearm-all,Fence requires position,EXCLUDED,,no position estimate: GPS loss or EKF failure
+ap058,prearm-all,FENCE_ALT_MAX < FENCE_ALT_MIN,UNKNOWN,,
+ap059,prearm-all,FENCE_MARGIN is less than FENCE_RADIUS,UNKNOWN,,
+ap060,prearm-all,FENCE_MARGIN too big,UNKNOWN,,
+ap061,prearm-all,"Fences enabled, but none selected",UNKNOWN,,
+ap062,prearm-all,Fences invalid,UNKNOWN,,
+ap063,prearm-all,FETtec: Invalid motor mask,UNKNOWN,,
+ap064,prearm-all,FETtec: Invalid pole count 1,UNKNOWN,,
+ap065,prearm-all,FETtec: No uart,UNKNOWN,,
+ap066,prearm-all,FETtec: Not initialised,UNKNOWN,,
+ap067,prearm-all,FETtec: 1 of 2 ESCs are not running,EXCLUDED,,another fault of a sensor in the event table
+ap068,prearm-all,FETtec: 1 of 2 ESCs are not sending telem,UNKNOWN,,
+ap069,prearm-all,FFT calibrating noise,UNKNOWN,,
+ap070,prearm-all,FFT config MAXHZ 1Hz > 2Hz,UNKNOWN,,
+ap071,prearm-all,"FFT self-test failed, max error Hz",UNKNOWN,,
+ap072,prearm-all,FFT still analyzing,UNKNOWN,,
+ap073,prearm-all,FFT: calibrated 1Hz/1Hz/1Hz,UNKNOWN,,
+ap074,prearm-all,"FFT: resolution is 1Hz, increase length",UNKNOWN,,
+ap075,prearm-all,Generator: Not healthy,UNKNOWN,,
+ap076,prearm-all,Generator: No backend driver,UNKNOWN,,
+ap077,prearm-all,GPS alt error 1m (see BARO_ALTERR_MAX),EXCLUDED,,another fault of a sensor in the event table
+ap078,prearm-all,GPS and AHRS differ by 1m,EXCLUDED,,another fault of a sensor in the event table
+ap079,prearm-all,GPS blending unhealthy,EXCLUDED,,another fault of a sensor in the event table
+ap080,prearm-all,GPS Node 1 not set as instance 2,UNKNOWN,,
+ap081,prearm-all,GPS positions differ by 1m,EXCLUDED,,another fault of a sensor in the event table
+ap082,prearm-all,GPS 1 still configuring this GPS,UNKNOWN,,
+ap083,prearm-all,GPS 1: Bad fix,GPS_LOST,,GPS does not have a good lock
+ap084,prearm-all,GPS 1: not healthy,EXCLUDED,,another fault of a sensor in the event table
+ap085,prearm-all,GPS 1: primary but TYPE 0,UNKNOWN,,
+ap086,prearm-all,GPS 1: was not found,EXCLUDED,,another fault of a sensor in the event table
+ap087,prearm-all,GPS1 yaw not available,EXCLUDED,,another fault of a sensor in the event table
+ap088,prearm-all,Gyro 1 rate 2Hz < loop rate 3 Hz,UNKNOWN,,
+ap089,prearm-all,Gyros inconsistent,UNKNOWN,,
+ap090,prearm-all,Gyros not calibrated,UNKNOWN,,
+ap091,prearm-all,Gyros not healthy,UNKNOWN,,
+ap092,prearm-all,Hardware safety switch,UNKNOWN,,
+ap093,prearm-all,heater temp low (1 < 45),UNKNOWN,,
+ap094,prearm-all,In OSD menu,UNKNOWN,,
+ap095,prearm-all,Internal errors 0x1 l:2 main,UNKNOWN,,
+ap096,prearm-all,Invalid FENCE_ALT_MAX value,UNKNOWN,,
+ap097,prearm-all,Invalid FENCE_ALT_MIN value,UNKNOWN,,
+ap098,prearm-all,Invalid FENCE_MARGIN value,UNKNOWN,,
+ap099,prearm-all,Invalid FENCE_RADIUS value,UNKNOWN,,
+ap100,prearm-all,Logging failed,UNKNOWN,,
+ap101,prearm-all,Logging not started,UNKNOWN,,
+ap102,prearm-all,Main loop slow (1Hz < 400Hz),UNKNOWN,,
+ap103,prearm-all,Margin is less than inclusion circle radius,UNKNOWN,,
+ap104,prearm-all,memory low for auxiliary authorisation,UNKNOWN,,
+ap105,prearm-all,Missing mission item: do land start,UNKNOWN,,
+ap106,prearm-all,Missing mission item: land,UNKNOWN,,
+ap107,prearm-all,Missing mission item: RTL,UNKNOWN,,
+ap108,prearm-all,Missing mission item: takeoff,UNKNOWN,,
+ap109,prearm-all,Missing mission item: vtol land,UNKNOWN,,
+ap110,prearm-all,Missing mission item: vtol takeoff,UNKNOWN,,
+ap111,prearm-all,Mode channel and RC1_OPTION conflict,UNKNOWN,,
+ap112,prearm-all,Mode requires mission,UNKNOWN,,
+ap113,prearm-all,Motors Emergency Stopped,EXCLUDED,,"motors stopped by the pilot, not a stall"
+ap114,prearm-all,Mount: check TYPE,UNKNOWN,,
+ap115,prearm-all,Mount: not healthy,UNKNOWN,,
+ap116,prearm-all,Multiple SERIAL ports configured for RC input,UNKNOWN,,
+ap117,prearm-all,No mission library present,UNKNOWN,,
+ap118,prearm-all,No rally library present,UNKNOWN,,
+ap119,prearm-all,No SD card,UNKNOWN,,
+ap120,prearm-all,No sufficiently close rally point located,UNKNOWN,,
+ap121,prearm-all,OA requires reboot,UNKNOWN,,
+ap122,prearm-all,OpenDroneID: ARM_STATUS not available,UNKNOWN,,
+ap123,prearm-all,OpenDroneID: operator location must be set,UNKNOWN,,
+ap124,prearm-all,OpenDroneID: SYSTEM not available,UNKNOWN,,
+ap125,prearm-all,OpenDroneID: UA_TYPE required in BasicID,UNKNOWN,,
+ap126,prearm-all,OSD_TYPE2 not compatible with first OSD,UNKNOWN,,
+ap127,prearm-all,Param storage failed,UNKNOWN,,
+ap128,prearm-all,parameter storage full,UNKNOWN,,
+ap129,prearm-all,PiccoloCAN: Servo 1 not detected,UNKNOWN,,
+ap130,prearm-all,Pin 1 disabled (ISR flood),UNKNOWN,,
+ap131,prearm-all,Pitch (RC1) is not neutral,UNKNOWN,,
+ap132,prearm-all,Pitch radio max too low,UNKNOWN,,
+ap133,prearm-all,Pitch radio min too high,UNKNOWN,,
+ap134,prearm-all,PRX1: No Data,UNKNOWN,,
+ap135,prearm-all,PRX1: Not Connected,UNKNOWN,,
+ap136,prearm-all,Radio failsafe on,EXCLUDED,,RC link; the link events describe the telemetry link
+ap137,prearm-all,Rangefinder 1: Not Connected,UNKNOWN,,
+ap138,prearm-all,RC calibrating,UNKNOWN,,
+ap139,prearm-all,RC not calibrated,UNKNOWN,,
+ap140,prearm-all,RC not found,EXCLUDED,,RC link; the link events describe the telemetry link
+ap141,prearm-all,RC1_MAX is less than RC1_TRIM,UNKNOWN,,
+ap142,prearm-all,RC1_MIN is greater than RC1_TRIM,UNKNOWN,,
+ap143,prearm-all,RELAY1_PIN=2 invalid,UNKNOWN,,
+ap144,prearm-all,"RELAY1_PIN=2, set SERV1_FUNCTION=-1",UNKNOWN,,
+ap145,prearm-all,RNGFND1_PIN not set,UNKNOWN,,
+ap146,prearm-all,RNGFND1_PIN=2 invalid,UNKNOWN,,
+ap147,prearm-all,"RNGFND1_PIN=2, set SERVO1_FUNCTION=-1",UNKNOWN,,
+ap148,prearm-all,Roll (RC1) is not neutral,UNKNOWN,,
+ap149,prearm-all,Roll radio max too low,UNKNOWN,,
+ap150,prearm-all,Roll radio min too high,UNKNOWN,,
+ap151,prearm-all,RPM1_PIN not set,UNKNOWN,,
+ap152,prearm-all,RPM1_PIN=2 invalid,UNKNOWN,,
+ap153,prearm-all,"RPM1_PIN=2, set SERVO1_FUNCTION=-1",UNKNOWN,,
+ap154,prearm-all,Same Node Id 1 set for multiple GPS,UNKNOWN,,
+ap155,prearm-all,Same rfnd on different CAN ports,UNKNOWN,,
+ap156,prearm-all,Scripting: loaded CRC incorrect want: 1,UNKNOWN,,
+ap157,prearm-all,Scripting: running CRC incorrect want: 1,UNKNOWN,,
+ap158,prearm-all,Scripting: main failed to start,UNKNOWN,,
+ap159,prearm-all,Scripting: main out of memory,UNKNOWN,,
+ap160,prearm-all,Servo voltage to low (1v < 4.3v),UNKNOWN,,
+ap161,prearm-all,SERVO1_FUNCTION=2 on disabled channel,UNKNOWN,,
+ap162,prearm-all,SERVO1_MAX is less than SERVO1_TRIM,UNKNOWN,,
+ap163,prearm-all,SERVO1_MIN is greater than SERVO1_TRIM,UNKNOWN,,
+ap164,prearm-all,System not Initialized,UNKNOWN,,
+ap165,prearm-all,temperature cal running,UNKNOWN,,
+ap166,prearm-all,"terrain data expired, possible errors",UNKNOWN,,
+ap167,prearm-all,terrain disabled,UNKNOWN,,
+ap168,prearm-all,Terrain out of memory,UNKNOWN,,
+ap169,prearm-all,terrain required but disabled,UNKNOWN,,
+ap170,prearm-all,Throttle (RC1) is not neutral,UNKNOWN,,
+ap171,prearm-all,Throttle radio max too low,UNKNOWN,,
+ap172,prearm-all,Throttle radio min too high,UNKNOWN,,
+ap173,prearm-all,Too many auxiliary authorisers,UNKNOWN,,
+ap174,prearm-all,vehicle outside fence,EXCLUDED,,may be the altitude ceiling or a horizontal fence
+ap175,prearm-all,VisOdom: not healthy,UNKNOWN,,
+ap176,prearm-all,VisOdom: out of memory,UNKNOWN,,
+ap177,prearm-all,VTOL Fwd Throttle is not zero,UNKNOWN,,
+ap178,prearm-all,waiting for terrain data,UNKNOWN,,
+ap179,prearm-all,Yaw (RC1) is not neutral,UNKNOWN,,
+ap180,prearm-all,Yaw radio max too low,UNKNOWN,,
+ap181,prearm-all,Yaw radio min too high,UNKNOWN,,
+ap182,prearm-copter,ADSB threat detected,UNKNOWN,,
+ap183,prearm-copter,AHRS not healthy,EXCLUDED,,another fault of a sensor in the event table
+ap184,prearm-copter,Altitude disparity,EXCLUDED,,"two altitude sources disagree, not an altitude limit"
+ap185,prearm-copter,Auto mode not armable,UNKNOWN,,
+ap186,prearm-copter,Bad parameter: ATC_ANG_PIT_P must be > 0,UNKNOWN,,
+ap187,prearm-copter,Bad parameter: PSC_NE_POS_P must be > 0,UNKNOWN,,
+ap188,prearm-copter,Battery failsafe,EXCLUDED,,does not say whether the battery is low or critical
+ap189,prearm-copter,Check ACRO_BAL_ROLL/PITCH,UNKNOWN,,
+ap190,prearm-copter,Check ANGLE_MAX,UNKNOWN,,
+ap191,prearm-copter,Check FS_THR_VALUE,UNKNOWN,,
+ap192,prearm-copter,Check PILOT_SPEED_UP,UNKNOWN,,
+ap193,prearm-copter,Collective below failsafe (TradHeli only),UNKNOWN,,
+ap194,prearm-copter,EKF attitude is bad,EXCLUDED,,another fault of a sensor in the event table
+ap195,prearm-copter,EKF compass variance,EKF_FAIL,,Compass direction appears incorrect
+ap196,prearm-copter,EKF height variance,EKF_FAIL,,Barometer values are unstable or high vibration
+ap197,prearm-copter,EKF position variance,EKF_FAIL,,GPS position is unstable
+ap198,prearm-copter,EKF velocity variance,EKF_FAIL,,GPS or optical flow velocities are unstable
+ap199,prearm-copter,"Fence enabled, need position estimate",EXCLUDED,,no position estimate: GPS loss or EKF failure
+ap200,prearm-copter,"FS_GCS_ENABLE=2 removed, see FS_OPTIONS",UNKNOWN,,
+ap201,prearm-copter,GCS failsafe on,COMM_FAIL,,GCS failsafe has triggered
+ap202,prearm-copter,GPS glitching,EXCLUDED,,unstable GPS position: weak GPS or EKF failure
+ap203,prearm-copter,High GPS HDOP,GPS_WEAK,,GPS horizontal quality too low
+ap204,prearm-copter,Home too far from EKF origin,UNKNOWN,,
+ap205,prearm-copter,Interlock/E-Stop Conflict (TradHeli only),UNKNOWN,,
+ap206,prearm-copter,Invalid MultiCopter FRAME_CLASS,UNKNOWN,,
+ap207,prearm-copter,Inverted flight option not supported,UNKNOWN,,
+ap208,prearm-copter,Leaning,UNKNOWN,,
+ap209,prearm-copter,Motor Interlock Enabled,UNKNOWN,,
+ap210,prearm-copter,Motor Interlock not configured,UNKNOWN,,
+ap211,prearm-copter,Motors: Check frame class and type,UNKNOWN,,
+ap212,prearm-copter,Motors: Check MOT_PWM_MIN and MOT_PWM_MAX,UNKNOWN,,
+ap213,prearm-copter,Motors: MOT_SPIN_ARM > MOT_SPIN_MIN,UNKNOWN,,
+ap214,prearm-copter,Motors: MOT_SPIN_MIN too high 1 > 0.3,UNKNOWN,,
+ap215,prearm-copter,Motors: no SERVO1_FUNCTION set to Motor2,UNKNOWN,,
+ap216,prearm-copter,Need Alt Estimate,EXCLUDED,,no altitude estimate: not an altitude limit
+ap217,prearm-copter,Need Position Estimate,EXCLUDED,,no position estimate: GPS loss or EKF failure
+ap218,prearm-copter,"Proximity 1 deg, 2m (want > 3m)",UNKNOWN,,
+ap219,prearm-copter,RTL mode not armable,UNKNOWN,,
+ap220,prearm-copter,RTL_ALT_TYPE is above-terrain but no rangefinder,UNKNOWN,,
+ap221,prearm-copter,RTL_ALT_TYPE is above-terrain but no terrain data,UNKNOWN,,
+ap222,prearm-copter,RTL_ALT_TYPE is above-terrain but RTL_ALT>RNGFND_MAX,UNKNOWN,,
+ap223,prearm-copter,Safety Switch,UNKNOWN,,
+ap224,prearm-copter,Throttle below failsafe,EXCLUDED,,RC link; the link events describe the telemetry link
+ap225,prearm-copter,Vehicle too far from EKF origin,UNKNOWN,,
+ap226,prearm-copter,winch unhealthy,UNKNOWN,,
+ap227,battery-failsafe,Low Battery!,BAT_LOW,,shown when the low battery failsafe triggers
+ap228,ekf-failsafe,EKF variance,EKF_FAIL,,shown when the EKF failsafe triggers
+ap229,gps-glitch,Bad Position,EXCLUDED,,unstable GPS position: weak GPS or EKF failure
+ap230,crash-check,Crash: Disarming,UNKNOWN,,
+ap231,thrust-loss,Potential Thrust Loss (3),EXCLUDED,,"a motor at full output, not a stopped motor"
+ap232,thrust-loss,Yaw Imbalance 87%,UNKNOWN,,
