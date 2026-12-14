@@ -41,7 +41,7 @@ NOISE = {
 DUPLICATE_RATE = 0.04        # the same line stored twice
 NEAR_DUPLICATE_RATE = 0.02   # the same line received again with a later time stamp
 
-ACTION ={name: action for name, (_, action) in NOISE.items()} | {"duplicate": "drop", "near_duplicate": "drop"}
+ACTION = {name: action for name, (_, action) in NOISE.items()} | {"duplicate": "drop", "near_duplicate": "drop"}
 
 IDENTIFIER = re.compile(r"\b[A-Z][A-Z_]*[A-Z]\b")  # codes, field names, ADDR, TS
 
@@ -214,7 +214,7 @@ def later_time(log: str, rng: random.Random) -> str | None:
 
 def add_noise(records: list[dict], seed: int) -> tuple[list[dict], list[dict]]:
     """Return the collected (noisy) records and the ground truth of what was changed."""
-    rng =random.Random(f"add_noise-{seed}")
+    rng = random.Random(f"add_noise-{seed}")
     collected, truth = [], []
 
     def store(log: str, target: str, source_id: int, flags: list[str], duplicate_of: int | None = None) -> int:
