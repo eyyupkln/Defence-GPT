@@ -42,7 +42,8 @@ def main():
     parser.add_argument("--config", type=Path, default=Path("config.yaml"))
     parser.add_argument("--data-dir", type=Path, default=Path("data/processed"))
     parser.add_argument("--tokenizer", type=Path, default=Path("checkpoints/tokenizer.json"))
-    parser.add_argument("--checkpoint-dir", type=Path, default=Path("checkpoints"), help="gets model.pt and tokenizer.json")
+    parser.add_argument("--checkpoint-dir", type=Path, default=Path("checkpoints"),
+                        help="gets model.pt and tokenizer.json")
     parser.add_argument("--log", type=Path, default=Path("results/training_log.json"))
     parser.add_argument("--no-augment", action="store_true", help="keep the logs as they are (for comparison)")
     args = parser.parse_args()
@@ -68,7 +69,7 @@ def main():
     steps = config["epochs"] * len(loaders["train"])
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=steps)
 
-    history, best = [], float("inf")
+    history, best, best_epoch = [], float("inf"), 0
     start = time.time()
     for epoch in range(1, config["epochs"] + 1):
         too_long = 0  # restyled logs that did not fit in block_size and kept their format
@@ -90,7 +91,7 @@ def main():
                         "too_long": too_long})
         print(f"epoch {epoch}: train {train_loss:.4f}, val {val_loss:.4f}, {minutes:.1f} min", flush=True)
         if val_loss < best:
-            best = val_loss
+            best, best_epoch = val_loss, epoch
             torch.save({"config": model_config, "model": model.state_dict()}, args.checkpoint_dir / "model.pt")
 
     write_json({
@@ -99,7 +100,7 @@ def main():
         "minutes": round((time.time() - start) / 60, 1),
         "config": config,
         "augment": not args.no_augment,
-        "best_epoch": min(history, key=lambda h: h["val_loss"])["epoch"],
+        "best_epoch": best_epoch,  # the epoch of the saved weights (compared before rounding)
         "history": history,
     }, args.log)
 
