@@ -207,7 +207,7 @@ def parse_log(line: str) -> ParsedLog | None:
         parser = _parse_kv
     try:
         parsed = parser(line)
-    except ValueError:  # json.JSONDecodeError is a ValueError too
+    except (ValueError, RecursionError):  # JSONDecodeError is a ValueError; RecursionError: JSON nested too deeply
         return None
     if not parsed.codes and not parsed.fields:
         return None
