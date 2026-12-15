@@ -82,7 +82,8 @@ def main():
     stats = {
         "records": {name: len(records) for name, records in splits.items()},
         "leakage": leakage(splits),
-        "records_per_event": {name: Counter(c for r in records for c in r["events"]) for name, records in splits.items()},
+        "records_per_event": {name: Counter(c for r in records for c in r["events"])
+                              for name, records in splits.items()},
     }
     write_json(stats, args.stats)
     print("records:", stats["records"])

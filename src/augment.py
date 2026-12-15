@@ -169,7 +169,8 @@ def as_fields(parsed: ParsedLog, rng: random.Random) -> str:
         else:  # an event without values
             body = rng.choice([tag, f"({tag})", f"#{tag}", f"code={tag}", f"!{tag}!"])
     if parsed.ts and rng.random() < 0.5:
-        body = rng.choice([f"{parsed.ts} {body}", f"[{parsed.ts}] {body}", f"{body} @{parsed.ts}", f"T+{parsed.ts} {body}"])
+        body = rng.choice([f"{parsed.ts} {body}", f"[{parsed.ts}] {body}", f"{body} @{parsed.ts}",
+                           f"T+{parsed.ts} {body}"])
     if parsed.addr and rng.random() < 0.3:
         body += rng.choice([f" {parsed.addr}", f" id={parsed.addr}", f" ({parsed.addr})"])
     return body
