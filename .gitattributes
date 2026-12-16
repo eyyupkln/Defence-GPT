@@ -1,3 +1,4 @@
 # Files written by the data scripts always use LF line endings
 *.json text eol=lf
 *.jsonl text eol=lf
+*.csv text eol=lf
