@@ -302,7 +302,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint-dir", type=Path, help="use a local model instead of the Hub")
     parser.add_argument("--repo", default=MODEL_REPO, help="model repository on the Hugging Face Hub")
-    parser.add_argument("--port", type=int, default=7860)
+    parser.add_argument("--port", type=int, help="default: the first free port from 7860")
     args = parser.parse_args()
 
     model, tokenizer = load_model(args.checkpoint_dir or download_model(args.repo), "cpu")

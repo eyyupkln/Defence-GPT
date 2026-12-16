@@ -26,7 +26,7 @@ Kritik batarya seviyesi: 9.2V. Araç bulunduğu yere acil iniş yapıyor.
 | | |
 |---|---|
 | **Python** | 3.11 or 3.12 (tested with 3.11.9 and 3.12.3). PyTorch 2.5.1 has no builds for 3.13 or newer on Windows and macOS, and NumPy 2.4.6 none for 3.10 or older |
-| **Operating system** | Tested on Windows 11; data preparation and evaluation also on Ubuntu 24.04 (same data and model outputs). PyTorch 2.5.1 runs on Windows, Linux and Macs with Apple silicon, not on Intel Macs |
+| **Operating system** | Tested on Windows 11; everything except training also on Ubuntu 24.04 (same data and model outputs). PyTorch 2.5.1 runs on Windows, Linux and Macs with Apple silicon, not on Intel Macs |
 | **Training hardware** | NVIDIA GeForce RTX 3050 Ti Laptop GPU (4 GB VRAM) |
 | **Running the app** | No GPU needed; a normal laptop CPU is enough. Internet access on the first start, to download the weights (17 MB) |
 
@@ -153,11 +153,11 @@ python -m src.unseen_formats --checkpoint-dir checkpoints/no_augment --out resul
 python -m app.app
 ```
 
-Then open http://127.0.0.1:7860, paste log lines (one per line) and press **Explain**, or click an example. The Gradio
-app downloads the model from the Hugging Face Hub (section 6) and runs on the CPU, usually in less than half a second
-per line. Each line gets a card with the level of its events, the Turkish explanation, the tokens that the model read
-and wrote, and a warning when the explanation should not be trusted, for example when it contains a number that is
-not in the log.
+Then open the address that it prints (http://127.0.0.1:7860, or the next free port), paste log lines (one per line)
+and press **Explain**, or click an example. The Gradio app downloads the model from the Hugging Face Hub (section 6)
+and runs on the CPU, usually in less than half a second per line. Each line gets a card with the level of its events,
+the Turkish explanation, the tokens that the model read and wrote, and a warning when the explanation should not be
+trusted, for example when it contains a number that is not in the log.
 `python -m app.app --checkpoint-dir checkpoints` uses a model trained on the same computer instead.
 
 ![Defence-GPT app](app/screenshot.png)
