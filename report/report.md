@@ -25,11 +25,11 @@ Kritik batarya seviyesi: 9.2V. Araç bulunduğu yere acil iniş yapıyor.
 
 The users are UAV operators, maintenance and test technicians, and personnel in training (PROPOSAL §2).
 
-**Why a language model?** A rule-based translator only reads the formats it was written for. It breaks when the
-fields come in another order, a key has another name, the event code is missing or the line is a sentence. The task
-is conditional text generation: read a line, write a sentence that copies some of its parts. A language model can
-learn this from examples and can be robust to formats it was not written for. Whether it really is was measured
-against two rule-based baselines (section 6) and on external data (section 7).
+**Why a language model?** A rule-based translator only reads the formats it was written for. Without extra rules for
+each case, it breaks when the fields come in another order, a key has another name, the event code is missing or the
+line is a sentence. The task is conditional text generation: read a line, write a sentence that copies some of its
+parts. A language model can learn this from examples and can be robust to formats it was not written for. Whether it
+really is was measured against two rule-based baselines (section 6) and on external data (section 7).
 
 ## 2. Data
 
@@ -67,13 +67,15 @@ battery and a SiK telemetry radio) and are marked as assumptions:
 
 The links behind the source tags are in the docstring of `src/events.py` (pages read on 2026-11-30). The event ranges
 and the normal ranges never overlap, so the event can always be inferred from the values. Each event has 4 Turkish
-paraphrases with the numbers and, for the 17 faults and warnings, 4 more without numbers, for logs that name an event
-but do not give its value. Input that describes no known event gets one fixed answer:
-`TANIMSIZ KAYIT: Bu log satırı tanınmadı.` ("unknown record").
+paraphrases with its numbers (those of VALUES_OK only say that every value is normal), and the 17 faults and warnings
+have 4 more without numbers, for logs that name an event but do not give its value. Input that describes no known
+event gets one fixed answer: `TANIMSIZ KAYIT: Bu log satırı tanınmadı.` ("unknown record").
 
 ### 2.2 How the records are made
 
-`src/generate_data.py` writes 60,000 records with random seed 42 (the output is byte-identical on every run):
+`src/generate_data.py` writes 60,000 records with random seed 42 (the output is byte-identical on every run). The
+percentages are the probabilities in the script; a line that would repeat an earlier one is drawn again, so the real
+shares differ by up to about two points:
 
 - **Kinds:** one fault (52%), two faults (20%), a full normal status line (13%), only some normal values (12%),
   unknown sensors or random text (3%).
@@ -119,6 +121,9 @@ problems of such a pipeline to the clean records. Each kind of noise is either s
 | empty | 0.5% | empty log or target | drop |
 | duplicate | 4% | the same line stored twice | drop |
 | near_duplicate | 2% | the same line again with a later time stamp | drop |
+
+The rate is the probability that the noise is applied. Some lines cannot change (a JSON line has no units, for
+example), so fewer records are affected.
 
 The output `data/raw/collected.jsonl` holds only `{id, log, target}`, like a real collection, and is the only input
 of the cleaning step. The ground truth of the noise is written to a separate file and is used only to measure the
@@ -298,10 +303,11 @@ Because the noise was added by my own script, every cleaning decision can be che
 | Kept records with a wrong label | 0 |
 
 The 199 missed drops are harmless, because what is left is still a valid line that matches its label. 136 lines
-were cut exactly at the end of a part (for example before ` | ADDR:...`). 63 lines were garbled in a way that gives
-another valid line: one digit of the address, the time stamp or a normal context value changed into another digit
-(`WIND: 7.3 m/s` became `WIND: 6.3 m/s`, which is still normal), or random text of the unknown kind stayed random
-text. The measurement confirms that no kept record has a wrong label.
+were cut: 100 at the end of a part (for example before ` | ADDR:...`), 22 inside random text of the unknown kind and 14
+inside the last value or its unit (`CURR: 11.33 A` became `CURR: 11`, which is still normal). 63 lines were garbled
+into another valid line: one digit of the address, the time stamp or a normal context value changed into another digit
+(`WIND: 7.3 m/s` became `WIND: 6.3 m/s`), or a line of the unknown kind stayed unknown. The measurement confirms that
+no kept record has a wrong label.
 
 ### 3.9 Train / validation / test split without leakage
 
@@ -317,12 +323,12 @@ MOT_TEMP; TEMP_MOT: 129.0 °C, ALT: 339 m; addr: 0x613441; ts: 06:12:19   -> Mot
 
 If they were spread over the splits, the test split would contain explanations the model has already seen word for
 word. Values are compared as numbers (`9.2` and `9.20` are one group). The groups of each event combination are split
-separately, so all splits have the same mix of events.
+separately, so all splits have a similar mix of events (only the share of GPS_LOST differs, see below).
 
 The check after the split (`results/split_stats.json`): between any two splits, **0 log lines** (compared without
 address and time stamp) and **0 explanations with numbers** are shared. The sentences without numbers (unknown
-input, values without a fault, faults named without a value) are fixed answers like class labels and appear in every
-split.
+input, values without a fault, faults named without a value) are fixed answers like class labels, so the same sentence
+appears in several splits.
 
 Two caveats. GPS_LOST has only four values (0–3 satellites), so its single-event lines form only four groups: train
 holds 0, 2 and 3 satellites, validation holds 1, and the test split has no single GPS_LOST line with a value. There
@@ -342,8 +348,9 @@ Two decisions matter for this task:
 
 - **Digits are never merged**, so `9.36` is always `9 . 3 6` and the model copies a number digit by digit through
   attention, instead of having to know a token for every number.
-- **Spaces are part of the tokens**, so `decode(encode(text)) == text` for every text. (The previous version of the
-  project joined subword pieces with spaces and broke words.)
+- **Spaces are part of the tokens**, so `decode(encode(text)) == text` for every log and explanation of the data. (The
+  previous version of the project joined subword pieces with spaces and broke words.) Only a character that never
+  occurs in training becomes `<UNK>`.
 
 ```
 before  [BAT_CRIT] BAT_VOLT=9.36V | ADDR:0x1A2B3C | TS:14:45:22
@@ -362,10 +369,10 @@ so the context of 128 tokens holds every record and was kept.
 
 The generator writes only three syntaxes, but real logs come in many layouts. A model trained on the three syntaxes
 alone read new layouts badly (section 6.5). So in every epoch each training log is written again by
-`src/augment.py`: 40% stay as they are, 30% become a sentence in any letter case, and 30% get a new layout, often with
-other names for the sensors and events (half of the layouts), values in quotes, and in 30% of the layouts 1–2 keys
-that say nothing about the vehicle (`seq`, `src`, `boot_ms`). The explanation never changes, so the model has to
-learn what a line says, not one layout. The validation and test logs are never restyled.
+`src/augment.py`: 40% stay as they are, 30% become a sentence (`low battery`, `Low battery` or `Low Battery`), and 30%
+get a new layout, often with other names for the sensors and events (half of the layouts), values in quotes, and in
+30% of the layouts 1–2 keys that say nothing about the vehicle (`seq`, `src`, `boot_ms`). The explanation never
+changes, so the model has to learn what a line says, not one layout. The validation and test logs are never restyled.
 
 ```
 before  [SPD_HIGH|GPS_WEAK] ALT=262m HDOP=4.48 | ADDR:0x248EDE | TS:19:40:10
@@ -444,10 +451,24 @@ evaluation on the CPU gave byte-identical results.
   possible loss on the validation split, computed from the number of valid targets of each record, is 0.082 per token.
   The final model's 0.0845 is close to this limit.
 
+**Why these values.** Dropout 0.1, AdamW with a learning rate of 3e-4, cosine annealing and gradient clipping at 1.0
+come from the previous version of the project (PROPOSAL §4) and are common for small Transformers. I did not search
+for better values, because there is little to gain: the lowest possible validation loss is 0.082, so no other setting
+could improve 0.0845 by more than 0.003. The loss curves support the choices:
+
+- **Learning rate:** the validation loss falls in every epoch without a jump, so 3e-4 is not too high. A much larger
+  rate can make the loss jump or diverge, a much smaller one needs more epochs.
+- **Dropout:** training and validation loss end close together, so 0.1 is enough.
+- **Epochs:** the last two epochs improve the validation loss by only 0.0003, so more epochs would gain little.
+- **Batch size:** 64 records need about 1.4 GB of the GPU's 4 GB and half as many steps as the previous
+  version's 32.
+
 **Changes against the proposal, and why.** Vocabulary 2,220 instead of 4,000 (not enough frequent words), 4.3M instead
-of 5.2M parameters (follows from the vocabulary), 15 instead of 10 epochs (the changing formats need more passes),
-and the random formats, added after the first model read new layouts badly. Every change after the first model was
-decided on the validation split and on individual probe lines, never on the test split.
+of 5.2M parameters (follows from the vocabulary), and the random formats, added after the first model (checkpoint 3)
+read new layouts badly. The changing formats need more passes, so the final model trains for 15 epochs instead of the
+first model's 10. Every change after the first model was decided on the validation split, on individual probe lines
+and on the development formats of section 6.5 (test logs rewritten in other layouts), never on the test results of
+section 6.3.
 
 ## 6. Evaluation
 
@@ -636,16 +657,17 @@ RELAY1_PIN=2 invalid                               -> ALÇAK İRTİFA UYARISI: �
 
 1. **Unseen surface forms.** The test split shares the generator's syntaxes, words and value formats with the
    training data. The external lines use other words (`failsafe`, `arming`, `uav_battery_voltage_volts`, `bat_v`), other
-   structures (nested JSON, a metric name with labels, a journal record) and other ways to write units (`alt=225i`). The
-   random formats cover new layouts of known words well (84% on the development formats), but not new vocabulary.
-2. **No values in real messages.** All ArduPilot messages name a condition without a number, while most training lines
-   with an event carry one. The model often answers TANIMSIZ for a message it does not recognise (3 of 13 known
-   messages), which is the safe failure, but it also mixes up events with similar words (`High GPS HDOP` → GPS lost).
+   structures (nested JSON, a metric name with labels, a journal record) and other ways to write numbers (`alt=225i`).
+   The random formats cover new layouts of known words well (84% on the development formats), but not new vocabulary.
+2. **No values in real messages.** No ArduPilot message contains a value of my event table (some contain other numbers,
+   such as a pin or a loop rate), while most training lines with an event carry one. The model often answers TANIMSIZ
+   for a message it does not recognise (3 of 13 known messages), which is the safe failure, but it also mixes up events
+   with similar words (`High GPS HDOP` → GPS lost).
 3. **False alarms on unknown messages.** 35 of the 180 messages outside the event table (19%) got an event
    explanation instead of TANIMSIZ, most of them a fault, often when the message contains a number or a word such as
    `GPS`, `radio` or `battery` (`RELAY1_PIN=2 invalid` → a low-altitude warning).
-4. **Small samples.** The known lines are few (13 and 46), so the intervals are wide (29–77% and 42–70%). The
-   difference to the test split is nevertheless far larger than the intervals.
+4. **Small samples.** The known lines are few (13 and 46), so the intervals are wide (29–77% and 42–70%). But even
+   their upper ends are far below the 99.5% of the test split.
 
 The comparison shows the main limit of this project: a model trained on one synthetic source learns that source very
 well, and its accuracy on data from another source is much lower. The random formats were the most effective step
@@ -654,7 +676,7 @@ human-written explanations would be the next steps.
 
 ## 8. The Application
 
-`python -m app.app` starts a Gradio web app at `http://127.0.0.1:7860` (code: `app/app.py`).
+`python -m app.app` starts a Gradio web app at `http://127.0.0.1:7860`, or at the next free port (code: `app/app.py`).
 
 **How it works.**
 
@@ -666,12 +688,12 @@ human-written explanations would be the next steps.
    encoded as `<LOG> line <SEP>`. The model generates the explanation greedily until `<END>`; the tokenizer decodes
    it. On a laptop CPU this usually takes less than half a second per line (0.03 to 0.2 seconds when the computer
    is otherwise idle, about 0.4 seconds on average when it is busy).
-4. Each explanation is checked (`src/checks.py` and two checks in `app/app.py`), and every line gets a card: the
-   level of the events that the explanation names (Critical, Warning, Info or Unknown; the events are found with the
-   same regular expressions as the event accuracy in section 6.1), the event codes, the log line, the Turkish
-   explanation and the warnings. A folded line under the card gives the number of tokens that the model read and
-   wrote and the time of the generation; opened, it shows the tokens themselves, with the special tokens and the
-   digits marked. A summary above the cards counts the levels and the lines with a warning.
+4. Each explanation is checked (the number check is in `src/checks.py`, the others are in `app/app.py`), and every
+   line gets a card: the level of the events that the explanation names (Critical, Warning, Info or Unknown; the
+   events are found with the same regular expressions as the event accuracy in section 6.1), the event codes, the log
+   line, the Turkish explanation and the warnings. A folded line under the card gives the number of tokens that the
+   model read and wrote and the time of the generation; opened, it shows the tokens themselves, with the special
+   tokens and the digits marked. A summary above the cards counts the levels and the lines with a warning.
 
 The interface is in English, like the code and this report; the explanations stay in Turkish. Two panels below the
 results explain the model and the warnings. "About the model" says that the explanations come from a language model
