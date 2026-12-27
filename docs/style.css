@@ -1,0 +1,137 @@
+:root {
+  --ground: #eef1f4;
+  --panel: #fff;
+  --line: #cfd7de;
+  --hair: #e4e9ed;
+  --ink: #1b2733;
+  --soft: #52616f;
+  --accent: #1a5fb4;
+  --critical: #b8202a;
+  --warning: #8a5a00;
+  --warning-ground: #fff3d6;
+  --unknown: #52616f;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  color: var(--ink);
+  background: var(--ground);
+  font: 400 1.0625rem/1.5 "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+/* ------------------------------------------------------------------------------------------- basics */
+*, ::before, ::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, h3, h4, p, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1, h2, h3, h4, th { font-weight: 600; }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); letter-spacing: -0.015em; }
+h2 { font-size: 1.65rem; letter-spacing: -0.01em; }
+h3 { font-size: 1.0625rem; }
+h4 { font-size: 1rem; }
+p { text-wrap: pretty; }
+a { color: var(--accent); text-underline-offset: 0.18em; }
+button, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+table { border-collapse: collapse; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 76rem; margin-inline: auto; padding-inline: 1.5rem; }
+.notice { position: fixed; inset: auto 0 0; z-index: 3; padding: 0.9rem 1.5rem; background: var(--ink); color: #fff; text-align: center; }
+
+/* ------------------------------------------------------------------------------------- top and intro */
+.top { position: sticky; top: 0; z-index: 2; background: var(--panel); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem; min-height: 3.75rem; }
+.top a { color: inherit; text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
+.brand svg { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+nav { display: flex; align-items: center; gap: 1.5rem; }
+nav a:hover { text-decoration: underline; }
+nav .code { padding: 0.35rem 0.9rem; background: var(--ink); color: #fff; border-radius: 4px; font-weight: 500; }
+
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 32rem); gap: 2rem 4rem; align-items: end; padding-block: 2.75rem; }
+.intro p { max-width: 62ch; margin-top: 0.9rem; }
+.benchmark { width: 100%; font-size: 1rem; }
+.benchmark caption { padding-bottom: 0.4rem; text-align: left; color: var(--soft); }
+.benchmark :is(th, td) { padding: 0.45rem 0 0.45rem 1.4rem; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.benchmark thead :is(th, td) { border-top: 0; padding-top: 0; font-weight: 400; color: var(--soft); }
+.benchmark tbody th { padding-left: 0; text-align: left; font-weight: 400; white-space: normal; }
+.benchmark tbody th span { display: block; color: var(--soft); }
+.benchmark td:nth-child(2) { font-weight: 600; }
+
+.heading { max-width: 60rem; margin-bottom: 1.1rem; }
+.heading p { margin-top: 0.35rem; color: var(--soft); }
+main > section { margin-top: 4rem; }
+main > .intro, .intro + section { margin-top: 0; }
+
+/* ------------------------------------------------------------------------------------------ station */
+.station { display: grid; grid-template-columns: 25rem minmax(0, 1fr); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+
+.lines { padding: 1.25rem; border-right: 1px solid var(--line); }
+.lines h3 { margin-bottom: 0.5rem; }
+.lines div + h3 { margin-top: 1.2rem; }
+.lines button { display: block; width: 100%; padding: 0.4rem 0.6rem; background: none; border: 0; border-left: 3px solid var(--line); font: 0.8125rem/1.45 var(--mono); text-align: left; overflow-wrap: anywhere; }
+.lines button + button { margin-top: 0.3rem; }
+.lines button:hover { border-color: var(--ink); }
+.lines button[aria-pressed="true"] { background: var(--ground); border-color: var(--accent); }
+
+.bench { padding: 1.25rem 1.5rem 1.5rem; }
+form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 0.8rem; align-items: end; }
+form label { grid-column: 1 / -1; font-weight: 600; line-height: 1.2; }
+textarea { display: block; width: 100%; padding: 0.55rem 0.7rem; border: 1px solid #9fadb9; border-radius: 4px; background: #fff; font: 0.9375rem/1.45 var(--mono); resize: vertical; }
+#explain { padding: 0.55rem 1.3rem; border: 0; border-radius: 4px; background: var(--accent); color: #fff; font-weight: 600; }
+#explain:hover { background: #154d93; }
+#explain:disabled { background: #93a0ab; cursor: default; }
+
+.answer { min-height: 8.75rem; margin-top: 1.4rem; }
+.event { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; color: var(--soft); }
+.event b { padding: 0.1rem 0.7rem; border-radius: 3px; background: var(--level); color: #fff; font-weight: 600; }
+.critical { --level: var(--critical); }
+.warning { --level: var(--warning); }
+.info { --level: var(--accent); }
+.unknown { --level: var(--unknown); }
+#explanation { margin-top: 0.7rem; font-size: 1.4rem; line-height: 1.4; text-wrap: wrap; }
+#explanation.writing::after { content: ""; display: inline-block; width: 0.5em; height: 1em; margin-left: 0.1em; background: var(--accent); vertical-align: -0.12em; }
+#warnings li { margin-top: 0.8rem; padding: 0.5rem 0.8rem; border-left: 3px solid var(--warning); background: var(--warning-ground); font-size: 0.9375rem; }
+#facts { margin-top: 0.8rem; color: var(--soft); font-size: 0.9375rem; }
+progress { width: 100%; max-width: 24rem; margin-top: 0.5rem; accent-color: var(--accent); }
+
+/* ------------------------------------------------------------------------- how the model wrote it */
+.inside { display: grid; grid-template-columns: minmax(0, 1fr) 14.5rem; gap: 0.9rem 2rem; margin-top: 1.25rem; padding-top: 1.15rem; border-top: 1px solid var(--line); }
+.inside-top { grid-column: 1 / -1; }
+.inside-top p, .hint { color: var(--soft); font-size: 0.9375rem; }
+.tokens { display: flex; flex-wrap: wrap; gap: 0.3rem 0.2rem; margin-top: 0.4rem; }
+.hint + h4 { margin-top: 0.9rem; }
+.tokens > * { min-width: 1.35em; padding: 0.05rem 0.25rem; border: 1px solid var(--line); border-radius: 3px; background: #fff; font: 0.875rem/1.5 var(--mono); text-align: center; white-space: pre; }
+.tokens .special { color: var(--soft); border-style: dashed; }
+.tokens button:hover { border-color: var(--ink); }
+.tokens button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.hint { margin-top: 0.6rem; line-height: 1.4; }
+.swatch { display: inline-block; width: 1.6rem; height: 0.7rem; margin-right: 0.45rem; border-radius: 2px; background: linear-gradient(90deg, rgb(26 95 180 / 0.08), rgb(26 95 180 / 0.75)); }
+#candidates { margin-top: 0.4rem; }
+#candidates li { position: relative; display: flex; justify-content: space-between; gap: 1rem; padding: 0.1rem 0.4rem; margin-top: 0.25rem; font: 0.875rem/1.6 var(--mono); }
+#candidates li::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--share) * 100%); background: rgb(26 95 180 / 0.2); border-radius: 2px; }
+#candidates span { position: relative; white-space: pre; }
+
+/* ------------------------------------------------------------------------------- limits and footer */
+.limits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 3rem; }
+.limits p { margin-top: 0.4rem; }
+footer { margin-top: 4rem; padding: 2rem 0 2.5rem; background: var(--panel); border-top: 1px solid var(--line); font-size: 0.9375rem; }
+
+/* ------------------------------------------------------------------------------------ small screens */
+@media (max-width: 68rem) {
+  .intro { grid-template-columns: minmax(0, 1fr); }
+  .station { grid-template-columns: minmax(0, 1fr); }
+  .lines { border-right: 0; border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 40rem) {
+  .wrap { padding-inline: 1rem; }
+  .limits { grid-template-columns: minmax(0, 1fr); }
+  .lines, .bench { padding-inline: 1rem; }
+  .inside { grid-template-columns: minmax(0, 1fr); }
+  .benchmark :is(th, td) { padding-left: 0.8rem; white-space: normal; }
+  form { grid-template-columns: minmax(0, 1fr); }
+  #explanation { font-size: 1.2rem; }
+  nav a:not(.code) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } }

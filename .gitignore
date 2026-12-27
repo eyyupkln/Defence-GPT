@@ -30,13 +30,14 @@ data/processed/
 *.jsonl
 !data/sample/*.jsonl
 
-# Model weights are published on the Hugging Face Hub
+# Model weights are published on the Hugging Face Hub and, for the web page, in docs/model/
 checkpoints/
 *.pt
 *.pth
 *.ckpt
 *.safetensors
 *.bin
+!docs/model/weights.bin
 
 # Training outputs / logs
 *.log

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Defence-GPT: a small GPT that explains UAV telemetry logs</title>
+  <meta name="description" content="A GPT with 4.3 million parameters, trained from scratch, that turns raw UAV telemetry logs into clear Turkish sentences. It runs in your browser.">
+  <meta property="og:title" content="Defence-GPT">
+  <meta property="og:description" content="A small GPT, trained from scratch, that explains raw UAV telemetry logs in Turkish. Try the model in your browser.">
+  <meta property="og:image" content="https://eyyupkln.github.io/Defence-GPT/preview.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b2733'/%3E%3Cg fill='none' stroke='%23dfe5ea' stroke-width='2.4'%3E%3Cpath d='M10 10l12 12M22 10L10 22'/%3E%3Ccircle cx='9' cy='9' r='3.4'/%3E%3Ccircle cx='23' cy='9' r='3.4'/%3E%3Ccircle cx='9' cy='23' r='3.4'/%3E%3Ccircle cx='23' cy='23' r='3.4'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preload" as="fetch" crossorigin href="model/weights.bin">
+  <link rel="stylesheet" href="style.css">
+  <!-- Plain scripts, in the order in which they build on each other. Modules would not run everywhere: Python's web server
+       on Windows can announce .js files as text, and browsers refuse modules that arrive as text. -->
+  <script defer src="js/normalize.js"></script>
+  <script defer src="js/tokenizer.js"></script>
+  <script defer src="js/model.js"></script>
+  <script defer src="js/checks.js"></script>
+  <script defer src="js/page.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M10 10l12 12M22 10L10 22"/><circle cx="8" cy="8" r="4.5"/><circle cx="24" cy="8" r="4.5"/><circle cx="8" cy="24" r="4.5"/><circle cx="24" cy="24" r="4.5"/></svg>
+        Defence-GPT</a>
+      <nav aria-label="Sections">
+        <a href="#try">Try it</a>
+        <a href="#limits">Limits</a>
+        <a class="code" href="https://github.com/eyyupkln/Defence-GPT">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="wrap intro">
+      <div>
+        <h1>A small GPT that explains UAV telemetry logs</h1>
+        <p>UAVs report their state as short codes and numbers. This model turns such a line into a clear Turkish sentence
+          and keeps its numbers. It is a decoder-only Transformer with 4.3 million parameters, trained from scratch with
+          its own tokenizer in 14 minutes on a laptop GPU.</p>
+      </div>
+      <table class="benchmark">
+        <caption>Explanations that are exactly right</caption>
+        <thead><tr><td></td><th scope="col">Defence-GPT</th><th scope="col">Rule-based parser</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Test split <span>in the formats of the training data</span></th><td>99.5%</td><td>100%</td></tr>
+          <tr><th scope="row">Eight layouts <span>never seen in training</span></th><td>84.0%</td><td>0%</td></tr>
+          <tr><th scope="row">External test <span>ten new logging formats</span></th><td>56.5%</td><td>0%</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="wrap" id="try" aria-labelledby="try-title">
+      <div class="heading">
+        <h2 id="try-title">Explain a log line</h2>
+        <p>Choose a line or type your own. The model runs in this browser tab, so your lines stay on your computer.</p>
+      </div>
+
+      <div class="station">
+        <div class="lines">
+          <h3>Formats of the training data</h3>
+          <div id="known" role="group" aria-label="Lines in the formats of the training data"></div>
+          <h3>Layouts never seen in training</h3>
+          <div id="unseen" role="group" aria-label="Lines in layouts never seen in training"></div>
+          <h3>Unknown and difficult lines</h3>
+          <div id="doubtful" role="group" aria-label="Unknown and difficult lines"></div>
+        </div>
+
+        <div class="bench">
+          <form id="form">
+            <label for="line">Log line</label>
+            <textarea id="line" rows="2" maxlength="400" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            <button id="explain" disabled>Explain</button>
+          </form>
+          <div class="answer">
+            <p class="event" id="event" hidden></p>
+            <p id="explanation" lang="tr" aria-live="polite"></p>
+            <ul id="warnings"></ul>
+            <p id="facts">Loading the model (17 MB)</p>
+            <progress id="progress" max="1" value="0" aria-label="Loading the model"></progress>
+          </div>
+
+          <div class="inside" id="inside" hidden>
+            <div class="inside-top">
+              <h3>How the model wrote it</h3>
+              <p>A GPT reads and writes tokens, short pieces of text. Select a token that it wrote.</p>
+            </div>
+            <div>
+              <h4>It read</h4>
+              <div class="tokens" id="read"></div>
+              <p class="hint"><i class="swatch"></i>Where one attention head looks before the token is written:
+                <span id="most"></span>. This head (layer&nbsp;2, head&nbsp;2) has learned to find the digit that comes next.</p>
+              <h4 id="written-title">It wrote</h4>
+              <div class="tokens" id="written" role="group" aria-labelledby="written-title"></div>
+            </div>
+            <div>
+              <h4>Candidates for this token</h4>
+              <ol id="candidates"></ol>
+              <p class="hint">The first word is often an open choice: training had four sentences with the same meaning for
+                every event.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="limits" aria-labelledby="limits-title">
+      <div class="heading"><h2 id="limits-title">Where it stops working</h2></div>
+      <div class="limits">
+        <div>
+          <h3>Other vehicles</h3>
+          <p>The training data is synthetic. It describes one small electric UAV with 17 faults and warnings, and at most two
+            of them in one line.</p>
+        </div>
+        <div>
+          <h3>Unfamiliar messages</h3>
+          <p>Lines about anything else should be answered with &ldquo;TANIMSIZ KAYIT&rdquo;, unknown record. For 35 of 180 other
+            ArduPilot messages, the model explained an event instead.</p>
+        </div>
+        <div>
+          <h3>Warnings that stay silent</h3>
+          <p>A number that is not in the log, an unfamiliar format and unknown names are marked, but not every wrong
+            explanation has such a sign. The raw log stays the reference.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Built by Eyyüp Kalan. The <a href="https://github.com/eyyupkln/Defence-GPT">repository</a> has the code, the data
+        pipeline and the <a href="https://github.com/eyyupkln/Defence-GPT/blob/main/report/report.md">report</a> with every
+        result; the model is also on <a href="https://huggingface.co/eyyupkln/defence-gpt">Hugging Face</a>.</p>
+    </div>
+  </footer>
+
+  <p class="notice" id="notice" role="alert" hidden></p>
+  <noscript><p class="notice">This page needs JavaScript: the model runs in your browser.</p></noscript>
+  <script>
+    if (location.protocol === "file:") { // browsers do not let a page read its data from plain files
+      document.getElementById("notice").innerHTML = "Open this page through a web server: run " +
+        "<b>python -m http.server -d docs</b> in the project folder and go to <b>http://localhost:8000</b>";
+      document.getElementById("notice").hidden = false;
+    }
+  </script>
+</body>
+</html>
