@@ -1,5 +1,4 @@
-"""Statistics of the prepared dataset (size, class balance, text lengths),
-two plots and a 50-record sample of each split.
+"""Size, class balance and text lengths of the prepared dataset, two plots and a small sample of each split.
 
 Run: python -m src.data_stats --seed 42
 """

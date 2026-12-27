@@ -1,5 +1,4 @@
-"""Text and log normalisation, used by the cleaning step and by the app
-(the app must normalise its input the same way as the training data)."""
+"""Text and log normalisation: the cleaning step and the app bring every line into the same form."""
 
 import json
 import re
@@ -40,12 +39,8 @@ TURKISH_TO_ASCII = str.maketrans("çğıöşü", "cgiosu")
 
 
 def fold(text: str) -> str:
-    """Key for comparing texts: "KRİTİK", "kri̇ti̇k" and "kritik" all give "kritik".
-
-    str.lower() turns "İ" into "i" + U+0307, so that dot is removed. Only used for
-    comparing; targets themselves are never lowercased.
-    """
-    text = unicodedata.normalize("NFC", text).lower().replace("̇", "")
+    """Key for comparing texts: "KRİTİK", "kri̇ti̇k" and "kritik" all give "kritik"."""
+    text = unicodedata.normalize("NFC", text).lower().replace("\u0307", "")  # lower() turns "İ" into "i" + U+0307
     return text.translate(TURKISH_TO_ASCII)
 
 
@@ -111,8 +106,7 @@ def _codes(names: list) -> list[str]:
 
 
 def _fields(triples) -> tuple[dict[str, str], dict[str, str]]:
-    """Check (name, value, unit) triples. Units must be all present or all missing;
-    otherwise the line was cut or garbled."""
+    """Check (name, value, unit) triples. Units on only some values mean that the line was cut."""
     values, units = {}, {}
     for name, value, unit_text in triples:
         name = name.upper()
@@ -197,8 +191,7 @@ def _parse_json(line: str) -> ParsedLog:
 
 
 def parse_log(line: str) -> ParsedLog | None:
-    """Read a log line; None if it is not valid. Letter case and unit spelling may
-    vary, everything else is strict. Known and unknown names mixed -> None."""
+    """Read a log line; None if it is in none of the three syntaxes or mixes known and unknown names."""
     if line.startswith("{"):
         parser = _parse_json
     elif line.startswith("[") or "=" in line:
@@ -229,7 +222,7 @@ def write_log(parsed: ParsedLog, with_meta: bool = True) -> str:
 
 
 def normalize_log(text: str) -> str:
-    """What the app calls before giving a line to the model."""
+    """What the model gets to read: repaired letters, single spaces and, if possible, the standard form."""
     text = normalize_text(text)
     parsed = parse_log(text) if looks_like_log(text) else None
     return write_log(parsed) if parsed else text

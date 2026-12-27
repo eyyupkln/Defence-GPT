@@ -1,12 +1,6 @@
-"""Write training log lines in random formats (data augmentation).
+"""Rewrite the training logs in random layouts, so that the model learns what a line says and not one layout.
 
-Every epoch, each training log may come in another layout, with other names for
-its sensors and events and with keys that say nothing about the vehicle, or as a
-sentence in any letter case. The model then has to learn what a line says, not one
-layout. The explanation (target) never changes.
-
-The formats in unseen_formats.py (csv, plain spaces, logfmt, XML, arrows, syslog,
-long names, "X is Y" sentences) are never written here: they test the model.
+The layouts of unseen_formats.py are never written here: they test the model.
 """
 
 import random
@@ -92,8 +86,7 @@ if len(set(_ALL_NAMES)) != len(_ALL_NAMES):
 
 
 def restyle(record: dict, rng: random.Random) -> str:
-    """The log of a record, often in another format, normalised as the app does it.
-    Free text stays as it is."""
+    """The log of a record, often in another layout, normalised as the app does it."""
     parsed = parse_log(record["log"]) if record["syntax"] != "text" else None
     style = rng.random()
     if parsed is None or style < KEEP_RATE:

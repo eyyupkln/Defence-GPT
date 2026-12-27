@@ -1,8 +1,4 @@
-"""BPE tokenizer trained on the training split.
-
-Digits are never merged, so the model copies numbers digit by digit. Spaces are
-part of the tokens, so decode(encode(text)) gives the same text back. Each log is
-also seen in two random formats (augment.py), as in training.
+"""Byte-pair encoding, trained on the training split. Digits are never merged: numbers are copied digit by digit.
 
 Run: python -m src.tokenizer
 """

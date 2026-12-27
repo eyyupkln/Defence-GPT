@@ -1,4 +1,1 @@
-"""Defence-GPT source package: data preparation, training and evaluation code.
-
-Modules are run from the repository root, e.g. `python -m src.generate_data`.
-"""
+"""Defence-GPT: data preparation, training and evaluation. Run the modules from the repository root."""

@@ -1,8 +1,6 @@
-"""Rule-based systems to compare the model with.
+"""Two rule-based systems to compare the model with.
 
-code_lookup needs the event code in the log and fills in a template.
-full_rules also infers the event from the value ranges in events.py. The data was
-generated with the same ranges, so it solves this data completely.
+code_lookup needs the event code in the log; full_rules also knows the value ranges that made the data.
 """
 
 from src.clean_data import SYS_OK, VALUES_OK, is_unknown_input, render_target, step_log_format, step_values

@@ -1,7 +1,4 @@
-"""Compare the cleaning decisions with the ground truth of the noise step.
-
-A record with "drop" noise must be dropped. Any other record must be kept and,
-after cleaning, be equal to its original clean record.
+"""Compare the cleaning decisions with the errors that add_noise.py made on purpose.
 
 Run: python -m src.measure_cleaning
 """
@@ -52,7 +49,7 @@ def main():
         if d["action"] != "drop" and any(cleaned[item["id"]][f] != orig[f] for f in ("target", "events", "values")):
             wrong_label += 1
 
-    true_drops = sum(n for key, n in confusion.items() if key == "drop -> drop")
+    true_drops = confusion["drop -> drop"]
     all_drops = sum(n for key, n in confusion.items() if key.endswith("-> drop"))
     expected_drops = sum(n for key, n in confusion.items() if key.startswith("drop ->"))
     result = {

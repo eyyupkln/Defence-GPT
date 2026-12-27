@@ -1,10 +1,4 @@
-"""Test logs rewritten in eight formats that the training never shows.
-
-Neither the generator nor augment.py writes these layouts, so the score shows how
-well the model reads a layout it has not seen. Some share words with augment.py
-("battery voltage"): they test new layouts, not new words. They were used while the
-model was developed, so they are a development set; the final proof is the real
-external test.
+"""Test the model on eight layouts that neither the generator nor augment.py writes (a development set).
 
 Run: python -m src.unseen_formats
 """
@@ -97,8 +91,7 @@ def rewrite(record: dict, name: str) -> dict:
 
 
 def choose_records(records: list[dict], tokenizer, block_size: int, n: int, seed: int) -> tuple[list[dict], int]:
-    """n records with values for all their events whose explanation fits in the
-    context window in every format; also returns how many were skipped as too long."""
+    """n records with values that fit in the context window in every layout, and how many were too long."""
     candidates = [r for r in records if r["events"] != [UNKNOWN_CODE]
                   and all(EVENTS_BY_CODE[code].has_values(r["values"]) for code in r["events"])]
     random.Random(f"unseen_formats-{seed}").shuffle(candidates)

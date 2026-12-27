@@ -8,6 +8,6 @@ dropout: 0.1
 # training
 batch_size: 64
 learning_rate: 0.0003
-epochs: 15  # the logs change format every epoch, so the model needs more passes than the 10 of CP3
+epochs: 15  # the logs change format every epoch, so the model needs more passes than the 10 of the first model
 grad_clip: 1.0
 seed: 42

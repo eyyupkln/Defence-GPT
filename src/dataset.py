@@ -38,8 +38,7 @@ class LogDataset(Dataset):
         self.examples = list(self.original)
 
     def restyle(self, rng: random.Random) -> int:
-        """Write every log in a random format (augment.py) for the next epoch.
-        A log that becomes too long keeps its own format; returns how many did."""
+        """Write every log in a random layout for the next epoch; returns how many got too long and kept their own."""
         too_long = 0
         for i, record in enumerate(self.records):
             example = make_example(self.tokenizer, restyle(record, rng), record["target"], self.block_size)

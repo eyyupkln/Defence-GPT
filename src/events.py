@@ -1,7 +1,6 @@
-"""Events, sensor value ranges and Turkish explanation templates.
+"""Events, sensor value ranges and Turkish explanations for a small electric UAV with a 3S LiPo battery.
 
-Modelled vehicle: small electric UAV, 3S LiPo battery, ArduPilot-like autopilot,
-SiK telemetry radio. Sources of the thresholds:
+Sources of the limits (read on 2026-11-30):
 
   [AP-BATT]    BATT_LOW_VOLT default 10.5 V (Copter); low battery action RTL is recommended.
                https://ardupilot.org/copter/docs/failsafe-battery.html
@@ -19,13 +18,7 @@ SiK telemetry radio. Sources of the thresholds:
                https://ardupilot.org/copter/docs/common-sik-telemetry-radio.html
   [AP-FENCE]   The altitude ceiling (FENCE_ALT_MAX) is set by the user.
                https://ardupilot.org/copter/docs/common-geofencing-landing-page.html
-  [ASSUMED]    Limit chosen for the modelled airframe; no public source.
-  (accessed 2026-11-30)
-
-Normal and event ranges do not overlap, so the event can be inferred from the values.
-In templates, {FIELD} is replaced by the number exactly as written in the log, and
-templates contain no other digits. A fault or warning also has templates without
-numbers, used when the log names the event but gives no value ("[GPS_LOST] | TS:...").
+  [ASSUMED]    Limit chosen for this vehicle; no public source.
 """
 
 from dataclasses import dataclass
@@ -435,9 +428,7 @@ def _overlaps(a: Field, b: Field) -> bool:
 
 
 def validate_events() -> None:
-    """Raise ValueError if a template uses wrong placeholders or extra digits,
-    if two ranges of the same field overlap, or if a template without values is
-    missing, has a number or is part of another template."""
+    """Raise ValueError if ranges of a field overlap or a template has a wrong placeholder or an extra number."""
     import string
 
     all_templates = [t for event in EVENTS for t in event.templates + event.no_value_templates]

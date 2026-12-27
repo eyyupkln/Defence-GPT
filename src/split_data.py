@@ -1,9 +1,6 @@
-"""Split the clean records into train / val / test (80/10/10) without leakage.
+"""Split the clean records into train, val and test (80/10/10) without leakage.
 
-Records that explain the same events with the same numbers form a group, and a
-group always goes to one split. So no log line and no target is shared between
-splits (except the fixed sentences without numbers). Every event combination is
-split separately, so all splits have the same mix of events.
+Records with the same events and the same numbers form a group, and a group always goes to one split.
 
 Run: python -m src.split_data --seed 42
 """

@@ -1,12 +1,4 @@
-"""Test the final model once on external data (data/external/, rules in its README.md).
-
-  ardupilot    232 message texts from the ArduPilot documentation (CC BY-SA 3.0)
-  new_formats  50 lines in ten logging formats that the training never uses
-
-The labels were written before the model saw these lines. Lines labelled EXCLUDED
-name a known sensor but not a known event; they are translated but not scored.
-Metrics as in evaluate.py; a number of an output counts as invented if the log does
-not contain it (checks.py).
+"""Test the final model once on ArduPilot messages and new logging formats (see data/external/README.md).
 
 Run: python -m src.external_test
 """
@@ -32,8 +24,7 @@ METRICS = ("exact_match", "event_accuracy", "value_accuracy", "invented_numbers"
 
 
 def check_label(row: dict, events: list[str], values: dict[str, str]) -> None:
-    """Stop on a typing error in a label: unknown event, wrong field, or a value
-    that is not in the log or not in the range of its event."""
+    """Stop on a typing error in a label: an unknown event, a wrong field or a value that does not fit."""
     if events in ([UNKNOWN_CODE], [EXCLUDED]):
         if values:
             raise ValueError(f"{row['id']}: an unknown or excluded line has no values")

@@ -1,5 +1,4 @@
-"""Generate the clean synthetic dataset: raw log lines with their Turkish explanations.
-Noise is added later by add_noise.py.
+"""Generate the synthetic dataset: raw log lines with their Turkish explanations.
 
 Run: python -m src.generate_data --n 60000 --seed 42
 """
@@ -90,8 +89,7 @@ def random_time(rng: random.Random) -> str:
 
 
 def random_meta(rng: random.Random, has_values: bool = True) -> tuple[str | None, str | None]:
-    """Random address and time stamp, sometimes left out. A line without values
-    keeps its time stamp; alone, "GPS_LOST" could not be told apart from a word."""
+    """Random address and time stamp, sometimes left out; a line without values keeps its time stamp."""
     if rng.random() < BARE_RATE:
         return None, (None if has_values else random_time(rng))
     addr = f"0x{rng.randrange(0x1000000):06X}"

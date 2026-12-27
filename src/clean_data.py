@@ -1,7 +1,4 @@
-"""Clean the collected records: repair what can be repaired, drop the rest.
-
-Only reads data/raw/collected.jsonl (never the noise ground truth).
-Steps: empty, encoding, whitespace, log_format, values, label, duplicate.
+"""Clean the collected records in seven steps: repair what can be repaired, drop the rest.
 
 Run: python -m src.clean_data
 """
@@ -10,7 +7,7 @@ import argparse
 import re
 import string
 from collections import Counter
-from functools import lru_cache
+from functools import cache
 from itertools import product
 from pathlib import Path
 
@@ -55,15 +52,13 @@ if len(set(_ALL_PATTERNS)) != len(_ALL_PATTERNS):
     raise RuntimeError("two templates are equal after folding")
 
 
-@lru_cache(maxsize=None)
+@cache
 def combined_pattern(templates: tuple[str, ...]) -> re.Pattern:
     return re.compile(" ".join(template_pattern(template) for template in templates))
 
 
 def match_target(target: str, orders: list[list[Event]], values: dict[str, str]):
-    """Return (events, template ids) if the target is made of the approved sentences
-    of these events with exactly the log's numbers, otherwise None. An event whose
-    value is not in the log must use a sentence without numbers."""
+    """(events, template ids) if the target consists of approved sentences with exactly the log's numbers."""
     folded = fold(target)
     for events in orders:
         options = [event.templates_for(values) for event in events]

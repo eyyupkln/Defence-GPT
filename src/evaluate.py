@@ -1,12 +1,4 @@
-"""Evaluate the model and two rule-based systems on the test split.
-
-Every event has four valid explanations, so an output is compared with all valid
-references. Metrics (all 0-1):
-  exact_match       the output is one of the valid references
-  event_accuracy    the output describes exactly the right events
-  value_accuracy    the output contains exactly the right numbers
-  bleu, chrf        similarity to the references
-  invented_numbers  the output has a number that is not a value in the log (lower is better)
+"""Evaluate the model and two rule-based systems on the test split, with every valid explanation as a reference.
 
 Run: python -m src.evaluate
 """

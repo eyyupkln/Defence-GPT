@@ -1,7 +1,4 @@
-"""Train the model on the training split and keep the epoch with the lowest validation loss.
-
-Every epoch writes the training logs in new random formats (augment.py); the
-validation logs keep their own formats.
+"""Train the model, with new random layouts in every epoch, and keep the epoch with the lowest validation loss.
 
 Run: python -m src.train
 """

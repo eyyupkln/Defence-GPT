@@ -1,7 +1,4 @@
-"""Add the noise of a real log collection pipeline to the clean records.
-
-Writes data/raw/collected.jsonl ({id, log, target}, the input of the cleaning step)
-and data/raw/noise_truth.jsonl (what was changed; only used by measure_cleaning).
+"""Add the noise of a real log collection pipeline to the clean records and note what was changed.
 
 Run: python -m src.add_noise --seed 42
 """

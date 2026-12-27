@@ -1,5 +1,4 @@
-"""Plot the training and validation loss of every epoch, for the final model and
-the comparison model without random formats (results/plots/loss_curve.png).
+"""Plot the loss of every epoch for the final model and the comparison model without random layouts.
 
 Run: python -m src.plot_training
 """
