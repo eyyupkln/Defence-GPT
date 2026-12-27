@@ -1,218 +1,129 @@
-# 🛡️ Defence-GPT: Translating Raw Telemetry Logs into Natural Language
+# Defence-GPT: a small GPT that explains UAV telemetry logs in Turkish
 
-> CIF425 Term Project · Eyyüp Kalan
+[![Live demo](https://img.shields.io/badge/live%20demo-in%20your%20browser-1a5fb4)](https://eyyupkln.github.io/Defence-GPT/)
+[![tests](https://github.com/eyyupkln/Defence-GPT/actions/workflows/tests.yml/badge.svg)](https://github.com/eyyupkln/Defence-GPT/actions/workflows/tests.yml)
+[![Model on Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-model-ffd21e)](https://huggingface.co/eyyupkln/defence-gpt)
+![PyTorch 2.14](https://img.shields.io/badge/PyTorch-2.14-ee4c2c)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-## 1. Project
+**English** · [Türkçe](README.tr.md)
 
-Unmanned aerial vehicles (UAVs) and defence systems produce raw telemetry logs made of short codes
-(`[BAT_CRIT] BAT_VOLT=9.2V | ADDR:0x1A2B3C | TS:14:45:22`). Defence-GPT is a decoder-only Transformer, trained
-from scratch, that turns these logs into clear **Turkish** explanations while preserving the numeric values.
-The app is intended for UAV / defence system operators, maintenance and test technicians, and personnel in
-training. See [PROPOSAL.md](PROPOSAL.md) for the proposal and [report/report.md](report/report.md) for the project
-report.
+UAVs report their state as short codes and numbers: `[BAT_CRIT] BAT_VOLT=9.2V | TS:14:45:22`. Defence-GPT turns such a
+line into a clear Turkish sentence and keeps its numbers. It is a decoder-only Transformer with 4.3 million parameters,
+**trained from scratch** with its own tokenizer in 14 minutes on a laptop GPU.
 
-**Example**
+**[Try it in your browser](https://eyyupkln.github.io/Defence-GPT/)**: the page runs the model itself and shows which
+tokens it reads and writes.
 
-```
-Input (raw log):
-[BAT_CRIT] BAT_VOLT=9.2V | ADDR:0x1A2B3C | TS:14:45:22
+<p align="center"><a href="https://eyyupkln.github.io/Defence-GPT/"><img src="docs/preview.jpg" width="860" alt="The web page: a log line, its Turkish explanation with a severity level, and the tokens that the model read and wrote"></a></p>
 
-Output (model, Turkish):
-Kritik batarya seviyesi: 9.2V. Araç bulunduğu yere acil iniş yapıyor.
-```
+- **Reads layouts it has never seen.** On eight log layouts that training never shows, **84.0%** of the explanations are
+  exactly right. A rule-based parser gets 0% there.
+- **Needs no server.** The model is a 17 MB file that runs in a browser tab or on an ordinary CPU, so no log line leaves
+  the computer.
+- **Checks its numbers.** An explanation with a number that is not in the log gets a warning.
 
-## 2. Requirements
+## Examples
 
-| | |
-|---|---|
-| **Python** | 3.11 or 3.12 (tested with 3.11.9 and 3.12.3). PyTorch 2.5.1 has no builds for 3.13 or newer on Windows and macOS, and NumPy 2.4.6 none for 3.10 or older |
-| **Operating system** | Tested on Windows 11; everything except training also on Ubuntu 24.04 (same data and model outputs). PyTorch 2.5.1 runs on Windows, Linux and Macs with Apple silicon, not on Intel Macs |
-| **Training hardware** | NVIDIA GeForce RTX 3050 Ti Laptop GPU (4 GB VRAM) |
-| **Running the app** | No GPU needed; a normal laptop CPU is enough. Internet access on the first start, to download the weights (17 MB) |
+| Raw log | What the model writes | In English |
+|---|---|---|
+| `[BAT_CRIT] BAT_VOLT=9.2V \| TS:14:45:22` | Kritik batarya seviyesi: 9.2V. Araç bulunduğu yere acil iniş yapıyor. | Critical battery level: 9.2 V. The vehicle is making an emergency landing where it is. |
+| `RPM=6100 BAT_VOLT=10.3V VIBE=72.5m/s/s`<br>(no event code: both faults are found from the values) | UYARI: Titreşim 72.5m/s². Pervane ve motor bağlantıları kontrol edilmeli. Batarya gerilimi 10.3V seviyesine indi; araç kalkış noktasına dönüyor. | WARNING: Vibration 72.5 m/s². The propeller and motor mounts should be checked. Battery voltage is down to 10.3 V; the vehicle is returning to its take-off point. |
+| `battery voltage is 10.3 V; altitude is 140 m`<br>(a layout that training never shows) | UYARI: Batarya 10.3V. Düşük batarya güvenlik modu devrede, araç geri dönüyor. | WARNING: Battery 10.3 V. The low-battery failsafe is active, the vehicle is returning. |
 
-## 3. Installation
+## Results
+
+An explanation counts only if it is word for word one of the valid ones, with the right numbers.
+
+| Data | Lines | Rule-based parser | Defence-GPT |
+|---|---:|---:|---:|
+| Test split, in the formats of the training data | 5,268 | 100% | **99.5%** |
+| Eight layouts never seen in training | 8 × 200 | 0% | **84.0%** |
+| External test: ten new logging formats, known events | 46 | 0% | **56.5%** |
+| External test: ArduPilot messages about a known event | 13 | 0% | **53.8%** |
+| External test: other ArduPilot messages, right answer "unknown" | 180 | 100% | 80.6% |
+
+The parser knows the limits that made the data, so it solves the test split but cannot read any other layout. I used the
+results on the eight layouts to improve the training, so they are a development set. The external test was run only
+once, with the final model.
+
+**Limits**
+
+- The training data is synthetic. It describes one small electric UAV with a 3S battery, 17 faults and warnings, and at
+  most two events per line.
+- Unfamiliar messages are the weakest point: 35 of the 180 unrelated ArduPilot messages were explained as an event.
+- The warnings mark many doubtful explanations, but not every wrong one. Defence-GPT is a reading aid, not a safety
+  system: the raw log stays the reference.
+
+The [report](report/report.md) explains every step, with the full evaluation and the error analysis.
+
+## Quick start
+
+The [web page](https://eyyupkln.github.io/Defence-GPT/) needs no installation. The app in this repository explains many
+lines at once with PyTorch. It needs Python 3.11 or newer and no GPU:
 
 ```bash
 git clone https://github.com/eyyupkln/Defence-GPT.git
 cd Defence-GPT
-# Windows (Python launcher):
-py -3.11 -m venv .venv
-.venv\Scripts\activate
-# Linux / macOS:
-python3.11 -m venv .venv
-source .venv/bin/activate
+python -m venv .venv
+.venv\Scripts\activate        # Linux: source .venv/bin/activate
 pip install -r requirements.txt
+python -m app.app
 ```
 
-If `py -3.11` or `python3.11` is not found, create the environment with another Python 3.11 or 3.12: check
-`python --version`, then run `python -m venv .venv`. If Windows PowerShell refuses to run the activation script, run
-`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first; it applies only to that window.
+The first start downloads the model from [Hugging Face](https://huggingface.co/eyyupkln/defence-gpt). Then open the
+printed address, usually http://127.0.0.1:7860.
 
-On Windows and macOS this installs the CPU build of PyTorch, which is all the app needs. To train on an NVIDIA GPU
-under Windows, install the CUDA build of the same version **before** the requirements:
-`pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121`. On Linux, pip installs a larger CUDA
-build, which also runs without a GPU.
+## How it works
 
-## 4. Data
+1. **Data.** 17 faults and warnings are described by their limits and Turkish sentences
+   ([`events.py`](src/events.py)). About half of the limits follow ArduPilot, the others are marked as assumptions.
+   60,000 synthetic logs are made from them ([`generate_data.py`](src/generate_data.py)).
+2. **Cleaning.** Typical collection errors are added on purpose, such as cut lines, broken Turkish letters and wrong
+   labels ([`add_noise.py`](src/add_noise.py)), then repaired or removed in seven steps
+   ([`clean_data.py`](src/clean_data.py)). Because the errors are known, the cleaning can be measured: 99.7% of its
+   decisions are right.
+3. **Split.** 55,023 records remain. Records with the same events and values always stay in the same split
+   ([`split_data.py`](src/split_data.py)).
+4. **Model.** The tokenizer ([`tokenizer.py`](src/tokenizer.py)) never merges digits, so numbers are copied digit by
+   digit. The Transformer ([`model.py`](src/model.py)) has 4 layers, 4 heads and a context of 128 tokens. It learns
+   `<LOG> log <SEP> explanation <END>`, and only the explanation counts in the loss.
+5. **Training.** In every epoch about 60% of the logs are rewritten in random layouts ([`augment.py`](src/augment.py)).
+   This raised the result on the eight unseen layouts from 55.9% to 84.0%.
+6. **Demo.** The web page is plain JavaScript without a library ([`model.js`](docs/js/model.js)) and writes the same
+   explanations as the PyTorch model. The local app ([`app.py`](app/app.py)) uses Gradio.
 
-- **Main dataset:** synthetic UAV telemetry logs with Turkish explanations, generated by my own scripts in `src/`
-  (real military telemetry is classified; public flight logs contain GPS positions and have no Turkish explanations).
-  The event thresholds follow the ArduPilot documentation and source code where available; the others are marked as
-  assumptions in `src/events.py`. Licence: MIT. The data contains no personal data.
-- **External test data** (`data/external/`, see its [README](data/external/README.md)): 232 messages adapted from the
-  [ArduPilot Copter documentation](https://ardupilot.org/copter/docs/common-prearm-safety-checks.html)
-  (© ArduPilot Dev Team, CC BY-SA 3.0, so the adapted file keeps this licence) and 50 lines in ten logging formats
-  that training never uses (MIT). Both files were labelled before the model was run on them.
-
-**Prepare the data with one command** (about 30 seconds, random seed 42):
+## Reproduce the results
 
 ```bash
-python -m src.prepare_data
+python -m src.prepare_data      # make, clean and split the data: 30 seconds
+python -m src.tokenizer         # train the tokenizer: 20 seconds
+python -m src.train             # train the model: 14 minutes on an RTX 3050 Ti laptop GPU
+python -m src.evaluate          # test split and baselines: 10 minutes on a CPU
+python -m src.unseen_formats    # eight unseen layouts: 4 minutes on a CPU
+python -m src.external_test     # external test: 25 seconds on a CPU
+python -m src.export_web        # write the model for the web page
 ```
 
-It runs the steps below in order; each one can also be run on its own with `python -m src.<step>`.
-
-| Step | What it does | Output |
-|---|---|---|
-| `generate_data` | 60,000 clean records: 17 faults and warnings and 2 normal states with 4 Turkish paraphrases each, 3 log syntaxes, with and without event code, one or two events, faults named without their value | `data/raw/generated.jsonl` |
-| `add_noise` | the noise of a real collection pipeline: 15 kinds, e.g. cut lines, unit spellings, encoding errors, wrong labels, duplicates | `data/raw/collected.jsonl` |
-| `clean_data` | 7 cleaning steps: repairs encoding, whitespace, letter case and units; drops unreadable lines, wrong labels and duplicates | `data/processed/clean.jsonl`, `results/cleaning_stats.json` |
-| `measure_cleaning` | checks every cleaning decision against the ground truth of the noise step | `results/cleaning_quality.json` |
-| `split_data` | train / validation / test (80/10/10); records that explain the same events and numbers stay in one split | `data/processed/{train,val,test}.jsonl`, `results/split_stats.json` |
-| `data_stats` | size, class balance and text lengths, with plots, and a small sample | `results/data_stats.json`, `results/plots/`, `data/sample/` |
-
-The full data is created by the script and is not in the repository; `data/sample/` holds 50 records of each
-split. Result: 55,023 prepared records (train 44,126 / validation 5,629 / test 5,268). The cleaning step handles
-99.7% of the collected records correctly and leaves no record with a wrong label. No log line and no explanation with
-numbers is shared between two splits (see `results/`).
-
-## 5. Training
-
-Prepare the data first (section 4), then:
-
-```bash
-python -m src.tokenizer
-python -m src.train
-```
-
-| | |
-|---|---|
-| **Model** | Decoder-only Transformer (GPT-style), trained from scratch, 4.3M parameters |
-| **Tokenizer** | My own BPE tokenizer, trained on the training split, 2,220 tokens; digits are never merged |
-| **Settings** | `config.yaml`: 15 epochs, batch size 64, AdamW, learning rate 3e-4 with cosine annealing |
-| **Random seed** | 42 |
-| **Hardware and time** | NVIDIA GeForce RTX 3050 Ti Laptop GPU, about 14 minutes |
-
-In every epoch most training logs are written again in a random format (`src/augment.py`, report section 3.11), so
-the model learns what a line says, not one layout. The losses of every epoch are in `results/training_log.json`;
-`python -m src.plot_training` draws them as `results/plots/loss_curve.png`.
-
-## 6. Model Weights
-
-The trained weights and the tokenizer are published on the Hugging Face Hub:
-**[huggingface.co/eyyupkln/defence-gpt](https://huggingface.co/eyyupkln/defence-gpt)** (`model.pt`, 17 MB, and
-`tokenizer.json`). They are not in this repository.
-
-- **The app** downloads both files with `hf_hub_download` on the first start (later starts use the cache) and loads
-  them on the CPU with `load_model` in `src/evaluate.py`, which calls `torch.load(..., weights_only=True)`.
-- **The evaluation scripts** (section 7) read the model from `checkpoints/`. Training writes it there; without training,
-  download it there:
+All scores are in [`results/`](results). The published model was trained with PyTorch 2.5.1; a new training with the
+version in `requirements.txt` gave 81.8% instead of 84.0% on the eight layouts. The training can be skipped with the
+published model:
 
 ```bash
 hf download eyyupkln/defence-gpt model.pt tokenizer.json --local-dir checkpoints
 ```
 
-## 7. Evaluation
-
-Prepare the data (section 4) and put the model into `checkpoints/` (section 6), then:
+To train on an NVIDIA GPU under Windows, install the CUDA build of PyTorch first:
 
 ```bash
-python -m src.evaluate
-python -m src.unseen_formats
-python -m src.external_test
+pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
 ```
 
-| Command | What it does | Output | Time on a laptop CPU |
-|---|---|---|---|
-| `src.evaluate` | scores the model and two rule-based baselines (`src/baseline.py`) on the test split; prints nothing until it is done | `results/test_metrics.json` | about 10 minutes |
-| `src.unseen_formats` | rewrites 200 test logs in eight formats that training never produces and scores them | `results/unseen_formats.json` | about 4 minutes |
-| `src.external_test` | runs once on the external test data (section 4) | `results/external_test.json`, `results/external_outputs.csv` | about 25 seconds |
+The tests need no GPU and no download: `pip install pytest`, then `pytest`. With Node.js installed, they also compare
+the web page with the Python code.
 
-Every event has four valid explanations, so an output is compared with all of them. The model trained without random
-formats, which the report uses for comparison (`results/no_augment/`), needs its own training run (section 5):
+## License
 
-```bash
-python -m src.train --no-augment --checkpoint-dir checkpoints/no_augment --log results/no_augment/training_log.json
-python -m src.evaluate --checkpoint-dir checkpoints/no_augment --out results/no_augment/test_metrics.json --errors data/processed/test_errors_no_augment.jsonl
-python -m src.unseen_formats --checkpoint-dir checkpoints/no_augment --out results/no_augment/unseen_formats.json
-```
-
-## 8. Running the App
-
-```bash
-python -m app.app
-```
-
-Then open the address that it prints (http://127.0.0.1:7860, or the next free port), paste log lines (one per line)
-and press **Explain**, or click an example. The Gradio app downloads the model from the Hugging Face Hub (section 6)
-and runs on the CPU, usually in less than half a second per line. Each line gets a card with the level of its events,
-the Turkish explanation, the tokens that the model read and wrote, and a warning when the explanation should not be
-trusted, for example when it contains a number that is not in the log.
-`python -m app.app --checkpoint-dir checkpoints` uses a model trained on the same computer instead.
-
-![Defence-GPT app](app/screenshot.png)
-
-## 9. Results
-
-Test split (5,268 records, `results/test_metrics.json`):
-
-| Metric | Code lookup | Model | Full rules |
-|---|---:|---:|---:|
-| Exact match (one of the valid explanations) | 57.3% | **99.5%** | 100% |
-| Exact match, logs with an event code | 100% | 99.8% | 100% |
-| Exact match, logs without an event code | 0% | **99.2%** | 100% |
-| Event accuracy | 57.3% | **99.6%** | 100% |
-| Numeric value accuracy | 65.5% | **99.5%** | 100% |
-| Outputs with a number that is not in the log | 0% | 0.15% | 0% |
-
-The code lookup fills in a template for the event code. The full rules also use the value ranges of the data
-generator, so they solve its test split completely, but they cannot read any other log format.
-
-Logs that do not come from the generator (`results/unseen_formats.json`, `results/external_test.json`):
-
-| Data | Lines | Full rules | Model |
-|---|---:|---:|---:|
-| Eight formats never seen in training (development set), exact match | 200 each | 0% | **84.0%** |
-| External: ArduPilot messages of known events, exact match | 13 | 0% | **53.8%** |
-| External: new formats, known events, exact match | 46 | 0% | **56.5%** |
-| External: unrelated ArduPilot messages answered "TANIMSIZ" | 180 | 100% | 80.6% |
-
-Without the random formats of section 5 the model reaches 55.9% on the eight formats. On real messages and new
-formats it explains about half of the known events exactly. The report explains this gap
-([section 7](report/report.md#7-testing-with-external-data)) and analyses the errors and limits (sections 6.4 and 9).
-
-## 10. Credits
-
-- **Previous work:** This project builds on [Defence-GPT](https://github.com/eyyupkln/Defence-GPT) (private),
-  which I developed as a personal project in September 2026. Its use in this course was approved by the
-  instructor. In this repository the project is restructured and extended step by step to meet the course
-  requirements.
-- **AI tools used:**
-  - **Claude (Anthropic), via Claude Code:** checking the course requirements, planning the repository
-    structure and the data pipeline, writing and reviewing the data preparation, tokenizer, model, training
-    and evaluation code in `src/` together with me, looking up the ArduPilot thresholds, and drafting
-    PROPOSAL.md and the README. I reviewed and ran every step myself.
-- **External resources:**
-  - [ArduPilot documentation](https://ardupilot.org/) (CC BY-SA 3.0): event thresholds
-    ([battery failsafe](https://ardupilot.org/copter/docs/failsafe-battery.html),
-    [EKF failsafe](https://ardupilot.org/copter/docs/common-ekf-inav-failsafe.html),
-    [vibration](https://ardupilot.org/copter/docs/common-measuring-vibration.html),
-    [SiK radio](https://ardupilot.org/copter/docs/common-sik-telemetry-radio.html),
-    [geofence](https://ardupilot.org/copter/docs/common-geofencing-landing-page.html),
-    [tuning](https://ardupilot.org/copter/docs/setting-up-for-tuning.html)) and, at the final submission,
-    message formats for the external test data.
-  - [ArduPilot source code](https://github.com/ArduPilot/ardupilot) (GPLv3): the EKF3 GPS checks and the
-    compass consistency limit. Only these numbers are used; no code is copied.
-  - [PyTorch](https://pytorch.org/), [NLTK](https://www.nltk.org/) (BLEU and chrF), [PyYAML](https://pyyaml.org/),
-    [Matplotlib](https://matplotlib.org/) (plots), [Gradio](https://www.gradio.app/) (the app) and
-    [huggingface_hub](https://github.com/huggingface/huggingface_hub) (downloading the weights).
+[MIT](LICENSE) for the code and the generated data. `data/external/ardupilot_messages.csv` and
+`results/external_outputs.csv` contain messages from the [ArduPilot documentation](https://ardupilot.org/)
+(© ArduPilot Dev Team) and stay under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
